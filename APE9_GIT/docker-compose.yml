@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:15-alpine
+    env_file:
+      - .env
+    volumes:
+      - ./server/db/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - webnet
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${WORKSHOP_POSTGRES_USER:-bookdbadmin} -d ${WORKSHOP_POSTGRES_DB:-bookstore}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fastapi-bookstore:${IMAGE_VERSION:-1.0}
+    env_file:
+      - .env
+    environment:
+      - DOCKER_DATABASE_URL=postgresql://${WORKSHOP_POSTGRES_USER:-bookdbadmin}:${WORKSHOP_POSTGRES_PASSWORD:-dbpassword}@db:5432/${WORKSHOP_POSTGRES_DB:-bookstore}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - webnet
+    restart: unless-stopped
+    # Production: no code volume mount (code baked in image)
+    # Development: uncomment next line to enable hot reload
+    # volumes:
+    #   - ./server/general:/server
+
+networks:
+  webnet:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
