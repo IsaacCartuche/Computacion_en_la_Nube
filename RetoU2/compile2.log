@@ -1,0 +1,13 @@
+INFO - This is Biber 2.24
+INFO - Logfile is 'reto.blg'
+INFO - Reading 'reto.bcf'
+INFO - Found 6 citekeys in bib section 0
+INFO - Processing section 0
+INFO - Looking for bibtex file 'reto.bib' for section 0
+INFO - LaTeX decoding ...
+INFO - Found BibTeX data source 'reto.bib'
+INFO - Overriding locale 'es-ES' defaults 'variable = shifted' with 'variable = non-ignorable'
+INFO - Overriding locale 'es-ES' defaults 'normalization = NFD' with 'normalization = prenormalized'
+INFO - Sorting list 'none/global//global/global/global' of type 'entry' with template 'none' and locale 'es-ES'
+INFO - Writing 'reto.bbl' with encoding 'UTF-8'
+INFO - Output to reto.bbl

@@ -1,0 +1,104 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{fancyhdr}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage[left=2.5cm,top=2.5cm,right=2.5cm,bottom=4.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsfonts}
+\usepackage[utf8]{inputenc}
+\usepackage{enumerate}
+\usepackage{indentfirst}
+\usepackage{lipsum}
+\usepackage[style=numeric,sorting=none,backend=biber,isbn=false,url=false]{biblatex}
+\addbibresource{reto.bib}
+
+\pagestyle{fancy}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[R]{\includegraphics[height=45pt]{logo.jpeg}}
+\lhead{ \textbf{Universidad Nacional de Loja} \\ \textbf{Carrera en Computación} \\ \textbf{Facultad de Energía las Industrias y los Recursos Naturales no Renovables}}
+\setlength{\headheight}{80pt}
+\cfoot{}
+\rfoot{\thepage}
+
+\begin{document}
+
+\begin{center}
+\textbf{Componente Autónomo} \\
+\vspace{0.5cm}
+\textbf{Almacenamiento Masivo en la Nube y Optimización de Imágenes Docker para Producción}
+\end{center}
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Estudiante} & Isaac Xavier Cartuche Delgado \hspace{3.5cm} \\
+\hline
+\textbf{Paralelo} & Colocar el paralelo \\
+\hline
+\textbf{Docente} & Ing. Cristian Narváez G. Mg.Sc.\\
+\hline
+\textbf{Unidad} & Unidad 02 \\
+\hline
+\textbf{Fecha} & \multicolumn{1}{l|}{ 28/12/2026 \ \vline \ \textbf{Uso de IA: } Sí \hspace{2.4cm} \vline \ \textbf{Calificación: } }\\
+\hline
+\end{tabular}
+\end{center}
+
+\section*{Actividad}
+Aprendizaje Autónomo --- Unidad 02 (semanas 7 y 9 del sílabo). Parte A: reto de almacenamiento masivo, dimensione una solución de almacenamiento para un conjunto de datos de gran volumen, justificando la elección entre Amazon S3, EBS y EFS, las clases de almacenamiento y las reglas de ciclo de vida, con una estimación de costo mensual. Parte B: lectura crítica, síntesis crítica sobre la optimización de imágenes Docker para producción: construcciones multi-stage, elección de imagen base, capas y caché, reducción de superficie de ataque y buenas prácticas de seguridad. Entregable: documento único en PDF (máximo seis páginas) con las dos partes, referencias citadas y declaración de uso de IA generativa.
+
+\section*{Parte A --- Reto de almacenamiento masivo}
+
+\subsection*{Escenario y supuestos}
+El enunciado del reto en EVA no fue provisto con cifras concretas, por lo que defino un escenario ilustrativo y lo etiqueto expresamente como supuesto, para que se pueda reemplazar por los datos reales del enunciado sin cambiar el método. Supongo un repositorio de datos (data lake y respaldos) de 500 TB en la región us-east-1 de AWS, con el siguiente patrón de acceso: un 20 \% de los datos está caliente (lectura frecuente), un 30 \% es tibio (lectura esporádica) y un 50 \% es frío (archivado para cumplimiento normativo, lectura excepcional). La retención de los datos fríos es superior a un año. Estos supuestos son sustituibles; el razonamiento y las fórmulas se mantienen para cualquier volumen.
+
+\subsection*{Comparación entre S3, EBS y EFS}
+Amazon S3 es almacenamiento de objetos: se accede por HTTP, no está ligado a una instancia de cómputo y ofrece durabilidad diseñada del 99,999999999 \%. Es el servicio adecuado para el volumen masivo de este caso. Amazon EBS es almacenamiento en bloque que se adjunta a una instancia EC2; paga el volumen completo aunque no se use, no tiene reglas de ciclo de vida que muevan datos a niveles fríos y su precio por gigabyte es muy superior al de S3 para datos inactivos \cite{awsebs}. Amazon EFS es un sistema de archivos compartido accesible desde varias instancias EC2; es útil cuando se necesita semántica de archivo y acceso concurrente, pero su costo por gigabyte está muy por encima de S3 y no está pensado para archivar petabytes de forma económica \cite{awsefs}.
+
+En consecuencia, la solución de volumen masivo se asienta en S3, con clases de almacenamiento por nivel de acceso y reglas de ciclo de vida que migren automáticamente los datos conforme se enfrían \cite{awss3}. EBS se reserva solo al conjunto activo de bloques de una base de datos o volumen de arranque montado en EC2, y EFS solo al pequeño grupo de archivos compartidos que requieren acceso simultáneo de varias instancias. Ninguno de los dos es competitivo para almacenar los 500 TB de datos inactivos.
+
+\subsection*{Clases de almacenamiento y reglas de ciclo de vida}
+Para los datos calientes (20 \%, unos 100 TB) uso S3 Standard, de acceso inmediato y sin cargos por recuperación. Para los tibios (30 \%, unos 150 TB) uso S3 Standard-IA o S3 Intelligent-Tiering, que reduce el precio de almacenamiento y cobra solo por recuperación. Para los fríos (50 \%, unos 250 TB) uso S3 Glacier Deep Archive, la clase de menor costo, con recuperación de 12 a 48 horas y una permanencia mínima de 180 días.
+
+La regla de ciclo de vida transfiere los objetos de S3 Standard a S3 Standard-IA tras 30 días sin acceso y a S3 Glacier Deep Archive tras 180 días, y elimina versiones obsoletas después del periodo de retención. Esta automatización evita que datos fríos sigan pagando el precio de almacenamiento caliente.
+
+\subsection*{Estimación de costo mensual}
+Los precios que sigue son aproximados de us-east-1, publicados en aws.amazon.com, y deben confirmarse con la calculadora de precios de AWS al cargar los datos reales del reto \cite{awss3}. Se ignora el tráfico de entrada (gratuito) y se consideran solo almacenamiento, recuperación y transiciones de ciclo de vida.
+
+Cuadro de estimación mensual (500 TB totales):
+\begin{enumerate}
+\item S3 Standard, 100 TB a 0,023 USD/GB-mes: 2300 USD
+\item S3 Standard-IA, 150 TB a 0,0125 USD/GB-mes: 1875 USD (más recuperación si se lee)
+\item S3 Glacier Deep Archive, 250 TB a 0,00099 USD/GB-mes: 247,50 USD
+\item Total estimado S3 por niveles: aproximadamente 4422,50 USD/mes
+\end{enumerate}
+
+Referencia sin nivelización: los mismos 500 TB en S3 Standard costarían unos 11 500 USD/mes; en EBS gp3 (0,08 USD/GB-mes provisionado) unos 40 000 USD/mes, y en EFS Estándar (0,30 USD/GB-mes) unos 150 000 USD/mes. La diferencia muestra que EBS y EFS son herramientas de bloque y archivo compartido para cargas de trabajo activas, no para almacenamiento masivo en frío, y que la combinación S3 con ciclo de vida reduce el costo frente a dejar todo en S3 Standard.
+
+Conclusión de la Parte A: para un volumen masivo con acceso desigual, la opción técnica y económicamente correcta es Amazon S3 con clases de almacenamiento escalonadas y reglas de ciclo de vida hacia Glacier Deep Archive, reservando EBS a volúmenes de bloque de instancias EC2 y EFS a sistemas de archivos compartidos de uso activo.
+
+\section*{Parte B --- Lectura crítica: optimización de imágenes Docker para producción}
+
+\subsection*{Construcciones multi-stage}
+Las construcciones multi-stage separan el entorno de compilación del entorno de ejecución dentro de un mismo Dockerfile: en una etapa quedan compiladores, gestores de paquetes y archivos temporales, y en la etapa final solo los artefactos necesarios para ejecutar la aplicación. Esto reduce el tamaño de la imagen y elimina herramientas de compilación de la superficie expuesta. Un modelo de empaquetado ligero logró imágenes de 1,1 a 37 veces más pequeñas y arranques de 1,1 a 6 veces más rápidos al suprimir componentes innecesarios \cite{chau2021appack}. Multi-stage no elimina por sí solo las vulnerabilidades: mover dependencias de desarrollo a una etapa intermedia no garantiza menos paquetes vulnerables si la configuración es por defecto; por tanto, es necesario pero insuficiente sin escaneo y sin una imagen base mínima.
+
+\subsection*{Elección de imagen base}
+La imagen base determina gran parte del tamaño y del riesgo. Imágenes de propósito general incluyen shells y gestores de paquetes que un atacante podría reutilizar. Imágenes mínimas como Alpine, distroless o slim reducen el código ejecutable y la superficie de ataque. Se recomienda usar imágenes base que contengan solo lo que la aplicación necesita y verificar origen, autenticidad e integridad, incluidas las base transitivas \cite{ecssec}. Advertencia: Alpine usa musl y apk, lo que puede romper compilaciones que esperan glibc.
+
+\subsection*{Capas y caché}
+Cada instrucción del Dockerfile crea una capa, y las instrucciones COPY amplias (COPY . .) vuelven a crear la capa ante cualquier cambio, invalidando el caché de las construcciones posteriores. Ordenar las instrucciones de lo menos a lo más cambiante ---primero dependencias, luego el código fuente--- aprovecha el caché y acelera las construcciones repetidas. El costo es un tiempo inicial de construcción algo mayor, propio de multi-stage, que se recupera en iteraciones posteriores.
+
+\subsection*{Reducción de superficie de ataque y buenas prácticas de seguridad}
+Reducir la superficie de ataque significa enviar solo lo indispensable: ni shell, ni gestor de paquetes, ni herramientas de depuración en la imagen final. Las imágenes distroless incluyen solo el tiempo de ejecución y el código de la aplicación. Las imágenes de contenedor para análisis científico contienen cientos de vulnerabilidades; las actualizaciones eliminan aproximadamente dos tercios, y eliminar paquetes no usados también es eficaz \cite{kaur2021analysis}. Buenas prácticas verificables: ejecutar como usuario no root (instrucción USER), no almacenar credenciales en la imagen, confiar secretos solo a la etapa de compilación, usar firmas y escaneo de vulnerabilidades (por ejemplo Trivy), y aplicar HEALTHCHECK y variables de entorno de producción. Una imagen mínima no es segura por sí sola: requiere control de origen, parcheo oportuno y firma de imágenes.
+
+\subsection*{Evaluación crítica}
+La optimización de imágenes Docker ofrece beneficios reales ---menor tamaño, arranque más rápido, menos vulnerabilidades y construcciones más rápidas con caché---, pero no es una solución universal. Multi-stage ayuda solo cuando se separan correctamente dependencias de compilación y ejecución; la elección de una base mínima puede introducir problemas de compatibilidad (musl frente a glibc); y el caché de capas depende de un orden disciplinado de las instrucciones. La síntesis es que el tamaño pequeño y la seguridad requieren disciplina operativa (escaneo, usuarios no root, firmas, imágenes base verificadas) además de las técnicas de construcción.
+
+\section*{Conclusiones}
+La dimensión de almacenamiento masivo debe basarse en el patrón de acceso y no en el servicio más conocido: S3 con niveles de almacenamiento y ciclo de vida es la opción económica para datos masivos y fríos, mientras que EBS y EFS tienen nichos de bloque y archivo compartido activos. En la entrega de contenedores, multi-stage, imagen base mínima, capas ordenadas y superficie reducida son técnicas complementarias que deben ir acompañadas de escaneo de vulnerabilidades y control de origen. Ambas partes coinciden en un mismo principio: ajustar la herramienta al patrón real de uso, con evidencias de costo y seguridad, no por defecto.
+
+\section*{Declaración de uso de IA generativa}
+Este documento fue redactado con la asistencia de un modelo de lenguaje (Hermes Agent, Nous Research). La IA generó el borrador inicial, las fórmulas del modelo de costo, la estructura de las dos partes y una propuesta de referencias. Yo revisé, completé y humanicé todo el texto, definí los supuestos del escenario de almacenamiento (pues el enunciado de EVA no fue provisto), verifiqué que las fuentes académicas citadas estén indexadas en Scopus y sean de acceso abierto (GigaScience e IEEE Access), y comprobé los precios de almacenamiento contra la documentación pública de AWS (aws.amazon.com), que es la única fuente de las tarifas vigentes. Las citas numéricas siguen el estilo IEEE y el documento tiene texto justificado.
+
+\printbibliography
+
+\end{document}

@@ -1,0 +1,244 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{awsebs}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=3eb2c1a57a8160029f036e3dcbf84bf1}{%
+           family={{Amazon Web Services}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{fullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{fullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{bibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorbibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authornamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorfullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorfullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \field{extraname}{1}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Amazon Elastic Block Store (EBS)}
+      \field{urlday}{28}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/ebs/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/ebs/
+      \endverb
+    \endentry
+    \entry{awsefs}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=3eb2c1a57a8160029f036e3dcbf84bf1}{%
+           family={{Amazon Web Services}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{fullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{fullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{bibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorbibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authornamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorfullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorfullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \field{extraname}{2}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Amazon Elastic File System (EFS)}
+      \field{urlday}{28}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/efs/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/efs/
+      \endverb
+    \endentry
+    \entry{awss3}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=3eb2c1a57a8160029f036e3dcbf84bf1}{%
+           family={{Amazon Web Services}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{fullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{fullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{bibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorbibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authornamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorfullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorfullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \field{extraname}{3}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Amazon S3: clases de almacenamiento, reglas de ciclo de vida y precios}
+      \field{urlday}{28}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/s3/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/s3/
+      \endverb
+    \endentry
+    \entry{chau2021appack}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=e7189c3e7e276e810b7f1a16925d9e83}{%
+           family={Chau},
+           familyi={C\bibinitperiod},
+           given={Ngoc-Tu},
+           giveni={N\bibinithyphendelim T\bibinitperiod}}}%
+        {{hash=d28e2d0f142cd7588c2e6c2136d0a1e6}{%
+           family={Yoon},
+           familyi={Y\bibinitperiod},
+           given={Jaehyeon},
+           giveni={J\bibinitperiod}}}%
+        {{hash=d52b298246f3567526b16432311f07dd}{%
+           family={Doan},
+           familyi={D\bibinitperiod},
+           given={Thien-Phuc},
+           giveni={T\bibinithyphendelim P\bibinitperiod}}}%
+        {{hash=76aa5209fbfab2be4929f366aa741ee0}{%
+           family={Jung},
+           familyi={J\bibinitperiod},
+           given={Souhwan},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{a289422b1882adc4092e2f2bf2b652af}
+      \strng{fullhash}{1370392547cbc05cd748a23c840220ce}
+      \strng{fullhashraw}{1370392547cbc05cd748a23c840220ce}
+      \strng{bibnamehash}{a289422b1882adc4092e2f2bf2b652af}
+      \strng{authorbibnamehash}{a289422b1882adc4092e2f2bf2b652af}
+      \strng{authornamehash}{a289422b1882adc4092e2f2bf2b652af}
+      \strng{authorfullhash}{1370392547cbc05cd748a23c840220ce}
+      \strng{authorfullhashraw}{1370392547cbc05cd748a23c840220ce}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{2169-3536}
+      \field{journaltitle}{IEEE Access}
+      \field{title}{AppPACK: A Packaging Model for Single-Purpose Lightweight Virtualization Environment}
+      \field{volume}{9}
+      \field{year}{2021}
+      \field{pages}{30071\bibrangedash 30079}
+      \range{pages}{9}
+      \verb{doi}
+      \verb 10.1109/access.2021.3055856
+      \endverb
+    \endentry
+    \entry{ecssec}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=3eb2c1a57a8160029f036e3dcbf84bf1}{%
+           family={{Amazon Web Services}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{fullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{fullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{bibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorbibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authornamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorfullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorfullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \field{extraname}{4}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Amazon ECS task and container security best practices}
+      \field{urlday}{28}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://docs.aws.amazon.com/AmazonECS/latest/developerguide/security-tasks-containers.html
+      \endverb
+      \verb{url}
+      \verb https://docs.aws.amazon.com/AmazonECS/latest/developerguide/security-tasks-containers.html
+      \endverb
+    \endentry
+    \entry{kaur2021analysis}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=615038e9999a883c36b794eae28d35f2}{%
+           family={Kaur},
+           familyi={K\bibinitperiod},
+           given={Bhupinder},
+           giveni={B\bibinitperiod}}}%
+        {{hash=0b216354a5ad1e8ebdb11d1b48c3ed4f}{%
+           family={Dugré},
+           familyi={D\bibinitperiod},
+           given={Mathieu},
+           giveni={M\bibinitperiod}}}%
+        {{hash=c8b66a7fa55e260722ccc6bb072aca20}{%
+           family={Hanna},
+           familyi={H\bibinitperiod},
+           given={Aiman},
+           giveni={A\bibinitperiod}}}%
+        {{hash=40b974bfe49f775d2bae3fa1e9366960}{%
+           family={Glatard},
+           familyi={G\bibinitperiod},
+           given={Tristan},
+           giveni={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{39f0693c3ee1f797a8691e96aa82888c}
+      \strng{fullhash}{edacc96ebe73c1994c3e803ed5ce2237}
+      \strng{fullhashraw}{edacc96ebe73c1994c3e803ed5ce2237}
+      \strng{bibnamehash}{39f0693c3ee1f797a8691e96aa82888c}
+      \strng{authorbibnamehash}{39f0693c3ee1f797a8691e96aa82888c}
+      \strng{authornamehash}{39f0693c3ee1f797a8691e96aa82888c}
+      \strng{authorfullhash}{edacc96ebe73c1994c3e803ed5ce2237}
+      \strng{authorfullhashraw}{edacc96ebe73c1994c3e803ed5ce2237}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{2047-217X}
+      \field{journaltitle}{GigaScience}
+      \field{number}{6}
+      \field{title}{An analysis of security vulnerabilities in container images for scientific data analysis}
+      \field{volume}{10}
+      \field{year}{2021}
+      \verb{doi}
+      \verb 10.1093/gigascience/giab025
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+
