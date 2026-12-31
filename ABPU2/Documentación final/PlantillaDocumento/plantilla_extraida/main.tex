@@ -1,0 +1,106 @@
+%%%%%%%%%%%%%%%%%PAQUETES%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper,11pt]{article} %tamanho da folha, tamanho da letra, 
+\usepackage{fancyhdr}%para fazer cabeçalho e rodapé
+\usepackage[spanish]{babel}
+\usepackage{graphicx}%para inserir imagens
+\usepackage[left=2.5cm,top=2.5cm,right=2.5cm,bottom=4.5cm]{geometry}%margens
+\usepackage[T1]{fontenc}
+\usepackage{amsfonts}
+\usepackage[utf8]{inputenc}
+\usepackage{enumerate}
+\usepackage{indentfirst}
+\usepackage{lipsum}
+\usepackage{biblatex}
+
+\usepackage{array}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+
+
+\addbibresource{books.bib}
+
+%--------------------------------
+%%%%%%%%%%%%%%%%%%%ENCABEZADO%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pagestyle{fancy}
+\renewcommand{\headrulewidth}{0pt} %altera a espessura da linha do cabeçalho, se colocarmos 0pt não aparecerá a linha.
+\makeatletter\def\tabularxcolumn#1{m{#1}}\makeatother
+\fancyhead[R]{\includegraphics[height=45pt]{logo.jpeg}
+}%figura ao lado direito do cabeçalho
+\lhead{ \textbf{Universidad Nacional de Loja} \\ \textbf{Carrera en Computación} \\ \textbf{Facultad de Energía las Industrias y los Recursos Naturales no Renovables}}%texto ao lado esquerdo do cabeçalho
+\setlength{\headheight}{80pt}%tamanho do ambiente do cabeçalho
+%%%%%%%%%%%%%%%%%%%%RODAPÉ%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\cfoot{}%centro do rodapé vazio
+\rfoot{\thepage} %numeração das páginas ao lado direto do rodapé
+
+%%%%%%%%%%%%%%%%%%%%%%%%%DATOS%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\begin{center}
+\textbf{Componente Autónomo} \\
+\vspace{0.5cm}
+\textbf{TÍTULO DE LA TAREA}
+\end{center}
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+   \textbf{Estudiantes}  &  Ariana Córdova, Jasiel Quezada, Isaac Cartuche, Israel Rodriguez \hspace{1.5cm} \\
+\hline  
+   \textbf{Paralelo} &  6º A\\
+\hline   
+   \textbf{Professor} &  Ing. Cristian Narváez G. Mg.Sc.\\
+\hline   
+   \textbf{Unidad} & Unidad 02  \\
+\hline   
+   \textbf{Fecha} & \multicolumn{1}{l|}{ 29/12/2026  \vline \textbf{ Uso de IA: } Si  \hspace{2.4cm} \vline \textbf{ Calificación: }  }\\ 
+\hline    
+\end{tabular}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%TEXTO%%%%%%%%%%%%%%%%%%%%%
+\setcounter{section}{0}
+\section{Actividad}
+Redacta el informe técnico del Hito 1 del Proyecto ABP que incluya:
+
+\begin{itemize}
+    \item Topología
+    \item Decisiones de diseño: tipo de instancia elegido y modelo de compra (On-Demand, Spot o Reserved), con su justificación de costo.
+    \item Estrategia de almacenamiento y de persistencia adoptada.
+    \item Estado del empaquetamiento en contenedores y el plan de despliegue.
+    \item Riesgos identificados y medidas de mitigación.
+    \item Evaluación de costos
+\end{itemize}
+
+
+
+
+\section{Objetivo}
+
+\begin{itemize}
+    \item Consolidar por escrito el avance del Proyecto ABP correspondiente al Hito 2: prototipo de infraestructura virtualizada y contenedores.
+\end{itemize}
+
+
+\section{INTRODUCCIÓN Y CONTEXTO TÉCNICO}
+
+\subsection{Descripción de la aplicación}
+
+\subsection{Alcance del proyecto de infraestructura}
+
+
+\section{ANÁLISIS DE LA ARQUITECTURA DE RED EN AWS}
+
+\section{ANÁLISIS DE LA ARQUITECTURA DE RED EN AZURE}
+
+\section{ANÁLISIS DE LA ARQUITECTURA DE RED EN RENDER}
+
+
+\section{Declaración de uso de IA}
+
+
+
+\printbibliography
+
+\end{document}

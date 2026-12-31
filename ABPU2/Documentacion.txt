@@ -1,0 +1,773 @@
+Informe Técnico De AllpaOrigen
+Revisé la estructura, documentación, módulos, manifiestos Docker/Compose/Render, dependencias, contratos, bases de datos y verificaciones disponibles. No modifiqué archivos.
+1. Qué es el proyecto
+AllpaOrigen es un monorepo de trazabilidad de café con:
+- Gestión de usuarios, roles y sesiones.
+- Registro EUDR de productores, fincas, parcelas y expedientes.
+- Acopio, lotes, labores y trazabilidad.
+- Diagnóstico agroambiental y monitoreo aéreo.
+- Portal web SSR.
+- Aplicación móvil offline.
+- Contratos blockchain en Polygon.
+- Marketplace de insumos.
+- E-commerce independiente para venta de café.
+- Landing independiente de Agrobamba.
+- Herramientas internas de agentes, ODD y Engram.
+El propio proyecto indica que la documentación no certifica preparación productiva: README.md:3-6.
+2. Estructura principal
+BackendWeb/       Microservicios FastAPI
+FrontEnd/         Portal Astro SSR
+App_Mobile/       Expo / React Native
+SmartContract/    Solidity / Hardhat
+E-Commerce/       E-commerce independiente
+Agrobamba_Web/    Landing Vue/Vite
+docker/            PostgreSQL local
+infra/             Engram y referencias Kubernetes
+scripts/           Validadores y automatización
+tools/ai/          Registro de módulos y contratos
+odd/               Documentación de tareas y entregas
+docs/              Documentación técnica
+El monorepo tiene 12 módulos registrados en tools/ai/modules.json.
+3. BackendWeb
+auth-service
+Puerto local: 8000.
+Responsabilidades:
+- Registro.
+- Login con contraseña.
+- Login Firebase.
+- JWT.
+- Sesión única.
+- Usuarios.
+- Roles.
+- Wallets.
+- Auditoría.
+- Validación interna de sesiones.
+Rutas principales:
+/api/auth/register
+/api/auth/login
+/api/auth/firebase
+/api/auth/me
+/api/auth/me/wallet
+/api/users
+/api/roles
+/api/internal/audit
+/api/internal/session/validate
+/api/internal/users/{id}
+Tecnología:
+- FastAPI.
+- Python.
+- Prisma async.
+- PostgreSQL.
+- JWT.
+- Firebase.
+- bcrypt.
+Consume:
+- sender-service.
+Consumidores:
+- FrontEnd.
+- App_Mobile.
+- exped-service.
+Base de datos propia: auth.
+exped-service
+Puerto:
+- 8000 dentro de la imagen.
+- 8001 en Docker Compose.
+- $PORT en Render.
+- El README antiguo menciona 8031, lo cual es inconsistente.
+Responsabilidades:
+- Productores EUDR.
+- Fincas.
+- Parcelas.
+- Cultivos.
+- Expedientes.
+- Documentos.
+- Screening.
+- Geometrías.
+- Labores.
+- Acopio.
+- Muestras.
+- Laboratorio.
+- Compras.
+- Bodega.
+- Trilla.
+- Despachos.
+- Lotes.
+- Trazabilidad.
+- Validación blockchain de fincas.
+- Worker de anclajes.
+Rutas principales:
+/api/v1/fincas
+/api/v1/productores
+/api/v1/expedientes
+/api/v1/documentos
+/api/v1/lotes
+/api/v1/labores
+/api/v1/planificacion
+/api/v1/anclajes
+/api/v1/sync/upload
+/api/v1/m3/fincas/{id}/registro-agroambiental
+/api/internal/contexto-agricola/*
+Tecnología:
+- FastAPI.
+- Prisma sync.
+- PostgreSQL.
+- Web3.
+- Polygon.
+- Cloudinary opcional.
+- Almacenamiento local para documentos.
+Base propia: exped.
+Importante:
+- Ya no contiene todo el Módulo 3.
+- El diagnóstico agroambiental fue trasladado a diagnostico-service.
+- Las tablas antiguas de M3 pueden seguir existiendo en bases antiguas.
+- El script db_push_protegido.py bloquea cambios destructivos.
+- No debe ejecutarse prisma db push directamente ni con --accept-data-loss.
+diagnostico-service
+Puerto: 8070.
+Estado documentado: desarrollo local, sin despliegue compartido.
+Responsabilidades:
+- Diagnóstico agroambiental.
+- Ficha agronómica.
+- Ficha agroambiental.
+- Estudios de laboratorio.
+- Comparación de fuentes.
+- Trabajos asíncronos de análisis.
+- Proveedores satelitales y climáticos.
+- Monitoreo aéreo.
+- Vuelos.
+- Productos GeoTIFF/COG.
+- Revisiones técnicas.
+- Informes.
+Rutas principales:
+/health
+/api/v1/m3/proveedores
+/api/v1/m3/parcelas/{id}/contexto
+/api/v1/m3/jobs
+/api/v1/m3/fincas/{id}/analizar
+/api/v1/m3/fincas/{id}/ficha
+/api/v1/m3/fincas/{id}/estudios
+/api/v1/m3/fincas/{id}/preparacion
+/api/v1/m3/fincas/{id}/certificaciones
+/fincas/{id}/vuelos/*
+/api/internal/ia/ficha-agroambiental
+Tecnología:
+- FastAPI.
+- Arquitectura hexagonal.
+- Prisma para migraciones.
+- Psycopg.
+- PostgreSQL/PostGIS.
+- Shapely.
+- NumPy.
+- PyProj.
+- Rasterio/GDAL.
+- HTTPX.
+- Cloudinary opcional.
+Base propia: diagnostico.
+Dependencias HTTP:
+- auth-service.
+- exped-service.
+No lee directamente las bases de otros servicios.
+Riesgos productivos:
+- Necesita PostGIS.
+- Maneja archivos grandes y raster.
+- Tiene almacenamiento aéreo local.
+- Requiere antivirus, aislamiento, backups externos y roles SQL mínimos.
+- La imagen fue probada para amd64; ARM requiere validación.
+- No está incluido en el Render principal.
+- No tiene migración automática configurada en Render.
+sender-service
+Puerto: 8040.
+Responsabilidades:
+- Correos transaccionales.
+- Bienvenida.
+- Verificación.
+- Recuperación de contraseña.
+- Notificaciones.
+Tecnología:
+- FastAPI.
+- Jinja2.
+- HTTPX.
+- Resend.
+No usa base de datos.
+Todas las rutas funcionales requieren:
+X-Internal-Api-Key
+Lo consume principalmente auth-service.
+Pendiente importante:
+- verify-email existe, pero no tiene emisor claramente conectado desde auth-service.
+bcregister-service
+Puerto: 8050.
+Responsabilidades:
+- Prototipo de notaría blockchain.
+- Calcula SHA-256.
+- Registra procesos en Polygon.
+Rutas:
+POST /api/v1/process/verify
+GET /api/v1/process/status/{id}
+/health
+Limitaciones:
+- Guarda el estado en memoria.
+- Pierde procesos al reiniciar.
+- No tiene consumidores conocidos.
+- La trazabilidad productiva real usa exped-service y SmartContract.
+- Su inclusión en producción debe decidirse: integrar o retirar.
+supplier-service
+Puerto: 8060.
+Responsabilidades:
+- Marketplace de insumos.
+- Categorías.
+- Catálogo.
+- Proveedores.
+- Perfil de proveedor.
+- Insumos.
+- Carritos.
+- Negociación.
+- Pedidos.
+- Mensajes.
+- Acuerdos de precio.
+Rutas:
+/health
+/categorias
+/catalogo
+/proveedores
+/proveedor/perfil
+/proveedor/insumos
+/proveedor/pedidos
+/carrito
+/pedidos/mios
+/carrito/{id}/mensajes
+/carrito/{id}/enviar
+/carrito/{id}/acuerdo
+Tecnología:
+- FastAPI.
+- Prisma sync.
+- PostgreSQL.
+- PyJWT.
+- HTTPX.
+- Decimal para dinero.
+Tiene base propia. No debe reutilizar las bases de auth o exped.
+agro-planner-api
+Puerto local: 8070.
+Responsabilidad:
+- Generar borradores de planes agrícolas mediante IA.
+Rutas:
+GET /health
+GET /ready
+GET /api/v1/metrics
+POST /api/v1/planificacion/generar
+Tecnología:
+- FastAPI.
+- Google Gemini.
+- Anthropic Claude.
+- Pydantic Structured Outputs.
+No tiene:
+- Base de datos.
+- Persistencia.
+- Auditor crítico.
+- Recálculo determinista.
+- Integración Pants.
+- Integración Render.
+- Consumidores conocidos.
+No aparece en el Compose principal ni en los Blueprints Render revisados.
+4. FrontEnd
+Tecnología:
+- Astro SSR.
+- Node adapter.
+- TypeScript.
+- Tailwind.
+- MapLibre.
+- Terra Draw.
+- Firebase.
+- Supabase.
+- Pinata/IPFS.
+- viem.
+- jsPDF.
+Node requerido:
+Node >= 22.23.4
+npm >= 10.9.7
+Puerto local: 4321.
+Funciones:
+- Landing pública.
+- Login.
+- Registro.
+- Gestión de fincas.
+- Parcelas.
+- Cultivos.
+- Labores.
+- Expedientes.
+- Trazabilidad.
+- Acopio.
+- Información agroambiental.
+- Ficha agronómica.
+- Monitoreo aéreo.
+- Certificaciones.
+- Marketplace de insumos.
+- BFF para APIs internas.
+- Integración con wallets.
+- Integración blockchain.
+- Publicación IPFS.
+El BFF se encuentra en:
+FrontEnd/src/pages/api/
+Consume:
+- auth-service.
+- exped-service.
+- diagnostico-service.
+- supplier-service.
+El navegador no debe recibir claves internas ni llamar directamente APIs S2S.
+Estado:
+- Tiene muchas funcionalidades implementadas.
+- astro check general documenta 155 errores históricos.
+- El build ha sido ejecutado en contextos específicos.
+- Los tests específicos han pasado en documentación.
+- En este entorno no pude ejecutar Astro porque astro no está instalado.
+Problema de despliegue:
+- Existe un FrontEnd/render.yaml antiguo con rutas y placeholders.
+- También existe render.preprod.yaml en la raíz, más completo.
+- Debe elegirse un único manifiesto oficial.
+5. App_Mobile
+Tecnología:
+- Expo 56.
+- React Native 0.88.
+- React 19.
+- SQLite.
+- op-sqlite.
+- Drizzle ORM.
+- Mapbox.
+- NetInfo.
+- React Navigation.
+- JWT.
+Función:
+- Captura offline de fincas.
+- Polígonos.
+- Datos agroambientales.
+- Documentos.
+- Labores.
+- Muestras.
+- Sincronización posterior.
+Persistencia local:
+SQLite + Drizzle
+Consume:
+- auth-service.
+- exped-service.
+Limitaciones importantes:
+- No es fuente de verdad.
+- La cola cola_sincronizacion aparece documentada como no utilizada.
+- No existen pruebas automatizadas.
+- El script build solo imprime hamobile build: ok.
+- No demuestra compilación Android o iOS.
+- No existe evidencia de expo-doctor.
+- No existe configuración de despliegue móvil completa.
+- Las variables integradas en la aplicación son visibles para el usuario final.
+- No deben incluir secretos.
+El lint sí pasó en esta revisión.
+6. SmartContract
+Tecnología:
+- Solidity.
+- Hardhat.
+- TypeScript.
+- OpenZeppelin.
+- Polygon Amoy.
+- Hardhat local.
+Contratos:
+HuellaTrazabilidad.sol
+- Nueve etapas.
+- ERC-1155.
+- Trazabilidad por lote.
+HuellaTrazabilidadV2.sol
+- Siete etapas.
+- UUPS.
+- Nonces.
+- EIP-712.
+- Relayer.
+- Labores.
+- Firmas.
+RegistroValidacionFinca.sol
+- Versiones del perfil de finca.
+- Validación blockchain.
+Redes:
+Hardhat local: chainId 31337
+Polygon Amoy: chainId 80002
+Consumidores:
+- FrontEnd.
+- exped-service.
+Estado:
+- No hay contratos desplegados oficialmente según la ficha.
+- No se validó el despliegue real en Amoy.
+- No se ejecutó typecheck en esta revisión porque falta tsc.
+- No se validaron vectores cruzados Python/TypeScript/Solidity.
+Riesgos:
+- Revisión de almacenamiento UUPS pendiente.
+- DEFAULT_ADMIN_ROLE queda en una EOA.
+- Transferibilidad ERC-1155 pendiente de validación.
+- El relayer posee la clave con capacidad de pagar gas.
+- Nunca debe incluirse la clave del relayer en FrontEnd.
+7. E-Commerce
+Es una aplicación independiente del núcleo EUDR.
+Backend
+- FastAPI.
+- Prisma.
+- PostgreSQL/Supabase.
+- Stripe.
+- Web3.
+- Escrow.
+- Pedidos.
+- Checkout.
+- Pagos.
+- Webhooks.
+- Disputas.
+- Subastas.
+- Muestras.
+- Productos.
+- Trazabilidad comercial.
+Rutas organizadas en:
+E-Commerce/backend/app/api/
+Módulos:
+clientes
+productos
+pedidos
+muestras
+subastas
+pagos
+trazabilidad
+escrow
+disputas
+Frontend
+- Astro SSR.
+- Package-lock independiente.
+- No pertenece al workspace raíz.
+- Se despliega como servicio separado.
+Blockchain
+- Foundry.
+- Solidity 0.8.24.
+- OpenZeppelin.
+- Contrato CoffeeEscrow.sol.
+Importante:
+- No comparte los contratos principales de AllpaOrigen.
+- No debe mezclarse la identidad comercial con User, Productor EUDR o titular de finca.
+- Pagos, escrow, disputas y migraciones productivas no fueron validados.
+- El script npm de tests del backend es placeholder según la ficha.
+8. Agrobamba_Web
+Landing independiente.
+Tecnología:
+- Vue 3.
+- Vite.
+- serve.
+No tiene:
+- Backend.
+- Base de datos.
+- Integración directa confirmada con AllpaOrigen.
+Tiene su propio render.yaml.
+9. Bases de datos
+Base auth
+Propietario: auth-service.
+Contiene:
+- Usuarios.
+- Roles.
+- Sesiones.
+- Auditoría.
+- Wallets.
+Base exped
+Propietario: exped-service.
+Contiene:
+- Fincas.
+- Productores.
+- Parcelas.
+- Cultivos.
+- Expedientes.
+- Acopio.
+- Lotes.
+- Labores.
+- Documentos.
+- Trazabilidad.
+Base diagnostico
+Propietario: diagnostico-service.
+Contiene:
+- Análisis M3.
+- Fichas.
+- Estudios.
+- Trabajos.
+- Monitoreo aéreo.
+- Geometrías PostGIS.
+- Productos y revisiones aéreas.
+Empieza vacía. No copia automáticamente datos históricos de exped.
+Base de supplier-service
+Propietaria del marketplace de insumos.
+Base de E-Commerce
+PostgreSQL/Supabase independiente.
+SQLite móvil
+Almacenamiento local del dispositivo.
+10. Almacenamiento de archivos
+Se utilizan o contemplan:
+- Volúmenes Docker locales.
+- Cloudinary.
+- Documentos privados.
+- Productos aéreos.
+- GeoTIFF.
+- COG.
+- Informes.
+- IPFS/Pinata para datos públicos de lotes.
+En Render, el disco local es efímero. No se debe almacenar allí información productiva sin un almacenamiento externo persistente.
+11. Docker Compose local
+El Compose principal levanta:
+db
+auth-service
+exped-service
+diagnostico-migraciones
+diagnostico-service
+anchor-worker
+chain
+hafront
+Puertos locales:
+PostgreSQL       127.0.0.1:5433
+auth-service     127.0.0.1:8000
+exped-service    127.0.0.1:8001
+diagnostico      127.0.0.1:8070
+Hardhat          127.0.0.1:8545
+FrontEnd         127.0.0.1:4321
+El Compose crea tres bases dentro de PostgreSQL:
+auth
+exped
+diagnostico
+Aunque estén en un mismo PostgreSQL local, en producción deben tratarse como bases separadas lógicamente y con credenciales separadas.
+anchor-worker
+Es el relayer blockchain.
+- Lee trabajos de exped.
+- Firma y envía transacciones.
+- Paga gas.
+- En local utiliza Hardhat.
+- En Amoy usa RELAYER_PRIVATE_KEY.
+- No debe correr en el navegador.
+- No debe compartir su clave con otros servicios.
+Existe un Compose separado para preproducción:
+docker-compose.relayer.yml
+12. Render
+Existen varios manifiestos que no representan una sola topología:
+render.yaml
+render.preprod.yaml
+BackendWeb/render.yaml
+FrontEnd/render.yaml
+E-Commerce/render.yaml
+Agrobamba_Web/render.yaml
+Blueprint principal antiguo
+Incluye:
+- geoguard-auth
+- geoguard-exped
+Usa runtime Python.
+BackendWeb/render.yaml
+Incluye:
+- sender.
+- auth.
+- exped.
+- bcregister.
+- supplier.
+No incluye:
+- diagnostico.
+- agro-planner.
+- anchor-worker.
+- FrontEnd.
+render.preprod.yaml
+Incluye:
+- auth.
+- exped.
+- FrontEnd.
+Está orientado a Polygon Amoy y Neon.
+No incluye:
+- diagnostico.
+- supplier.
+- sender.
+- bcregister.
+- agro-planner.
+- worker en Render.
+La propia documentación dice que el worker se ejecuta localmente contra Amoy.
+Conclusión sobre Render
+No existe actualmente un Blueprint único para desplegar todo el sistema.
+Antes de producción debe definirse:
+- Qué módulos realmente se despliegan.
+- Qué módulos se eliminan del alcance.
+- Qué servicios se alojan en Render.
+- Dónde corre diagnostico-service.
+- Dónde corre agro-planner-api.
+- Dónde corre anchor-worker.
+- Qué bases son independientes.
+- Qué servicios se comunican por red privada.
+- Qué almacenamiento externo se utilizará.
+13. Infraestructura Kubernetes
+infra/engram/k8s es para Engram Cloud, no para desplegar AllpaOrigen.
+Incluye:
+- Namespace.
+- PostgreSQL persistente.
+- PVC.
+- NetworkPolicies.
+- Caddy.
+- Sidecar.
+- Cloudflare Tunnel.
+- Secrets.
+- ARM64/k3s.
+Está documentado como:
+- Preparado para revisión.
+- No desplegado.
+- No validado en un clúster real.
+No debe confundirse con una infraestructura Kubernetes lista para los microservicios de negocio.
+14. Variables críticas
+Seguridad y autenticación
+SECRET_KEY
+INTERNAL_API_KEY
+JWT_ALGORITHM
+ACCESS_TOKEN_EXPIRE_MINUTES
+SESSION_VALIDATION_ENABLED
+CORS_ORIGINS
+FRONTEND_URL
+Bases de datos
+DATABASE_URL
+DIRECT_URL
+Cada servicio debe tener la conexión correspondiente a su propia base.
+Correo
+RESEND_API_KEY
+RESEND_FROM_EMAIL
+RESEND_REPLY_TO
+SMTP_HOST
+SMTP_PORT
+SMTP_USER
+SMTP_PASSWORD
+SMTP_FROM_EMAIL
+SMTP_TLS
+Blockchain
+CHAIN_ID
+RPC_URL
+CONFIRMACIONES
+EXPLORER_URL
+RELAYER_PRIVATE_KEY
+POLYGON_RPC_URL
+POLYGON_CHAIN_ID
+POLYGON_PRIVATE_KEY
+POLYGON_CONTRACT_ADDRESS
+Archivos
+CLOUDINARY_CLOUD_NAME
+CLOUDINARY_API_KEY
+CLOUDINARY_API_SECRET
+ALMACEN_LOCAL_DIR
+DRON_ALMACEN_LOCAL_DIR
+PINATA_JWT
+IA
+AI_API_KEY
+AI_MODEL
+GEMINI_API_KEY
+GEMINI_MODEL
+ANTHROPIC_API_KEY
+CLAUDE_MODEL
+LLM_PROVIDER
+LLM_FALLBACK
+Frontend públicas
+PUBLIC_API_URL
+PUBLIC_AUTH_API_URL
+PUBLIC_SITE_URL
+PUBLIC_CHAIN_ID
+PUBLIC_RPC_URL
+PUBLIC_FIREBASE_*
+PUBLIC_SUPABASE_URL
+PUBLIC_SUPABASE_ANON_KEY
+Las variables PUBLIC_* se incrustan en el navegador. Nunca deben contener:
+- Claves privadas.
+- Tokens administrativos.
+- SUPABASE_SERVICE_ROLE_KEY.
+- INTERNAL_API_KEY.
+- Claves de Polygon.
+- Claves de IA privadas.
+15. Problemas críticos antes de producción
+Críticos
+1. No existe un despliegue único coherente.
+2. diagnostico-service no está en el Blueprint principal.
+3. agro-planner-api no está integrado en Compose ni Render.
+4. anchor-worker no tiene estrategia cloud formal.
+5. Los contratos no están desplegados/verificados oficialmente.
+6. Las bases M3 necesitan migración y limpieza manual autorizada.
+7. Hay riesgo de pérdida de archivos si se usa disco efímero.
+8. La app móvil no tiene build real.
+9. El FrontEnd tiene errores históricos de astro check.
+10. Las pruebas completas no están demostradas en este checkout.
+11. bcregister-service pierde su estado al reiniciar.
+12. El monitoreo aéreo aún no tiene controles productivos completos.
+13. El relayer representa un riesgo financiero y operativo.
+14. Los puertos y nombres de servicios están inconsistentes.
+15. No hay evidencia de backups productivos automatizados.
+Importantes
+- Rotación de claves internas no resuelta para ficha_agroambiental.v1.
+- Sin rate limiting documentado para varias rutas internas.
+- Falta revisar RBAC objeto por objeto.
+- Falta observabilidad centralizada.
+- Falta estrategia de logs y alertas.
+- Falta probar restauración real de backups.
+- Falta prueba de carga.
+- Falta validación de CORS por ambiente.
+- Falta política clara de secretos.
+- Falta escaneo completo de imágenes Docker.
+- Falta validación de contratos con vectores cruzados.
+- Falta definir dominios finales y TLS.
+- Falta definir estrategia de migraciones productivas.
+16. Verificaciones realizadas
+Pasaron:
+python3 scripts/ai/check.py
+python3 scripts/ai/odd.py check
+npm -w hamobile run lint
+python3 -m compileall ...
+No pudieron ejecutarse:
+npm -w hafront run check
+Motivo:
+astro: not found
+npm --prefix SmartContract run typecheck
+Motivo:
+tsc: not found
+Además, esta carpeta no contiene .git, por lo que no fue posible revisar:
+- Historial.
+- Ramas.
+- Commits.
+- Cambios pendientes.
+- Tags.
+- Remotos.
+17. Orden recomendado de despliegue
+No desplegaría todo al mismo tiempo. El orden recomendable es:
+1. Definir el alcance productivo real.
+2. Elegir un único proveedor y estrategia de red.
+3. Crear PostgreSQL administrado con bases separadas:
+- auth
+- exped
+- diagnostico
+- supplier
+- E-Commerce independiente
+4. Configurar backups y restauración.
+5. Desplegar sender-service.
+6. Desplegar auth-service.
+7. Ejecutar migraciones de auth.
+8. Desplegar exped-service.
+9. Ejecutar db_push_protegido.py en un entorno controlado.
+10. Resolver las tablas M3 heredadas.
+11. Desplegar diagnostico-service con PostGIS.
+12. Configurar almacenamiento externo para documentos y vuelos.
+13. Desplegar supplier-service.
+14. Desplegar FrontEnd.
+15. Desplegar agro-planner-api solo después de definir su contrato.
+16. Desplegar contratos en Amoy.
+17. Verificar ABI y direcciones generadas.
+18. Ejecutar el anchor-worker en una máquina/worker privado.
+19. Configurar monitoreo, alertas y rotación de secretos.
+20. Validar flujos completos con datos sintéticos.
+21. Recién después pasar a Polygon productivo.
+Conclusión
+El proyecto tiene bastante funcionalidad implementada, pero actualmente es una plataforma en desarrollo con despliegue fragmentado. El núcleo más claro es:
+FrontEnd
+ ├── auth-service
+ ├── exped-service
+ ├── diagnostico-service
+ └── supplier-service
+
+auth-service
+ └── sender-service
+
+exped-service
+ └── anchor-worker
+     └── Polygon
+
+diagnostico-service
+ ├── auth-service
+ └── exped-service
+El E-Commerce, Agrobamba y Engram deben tratarse como proyectos separados.
+La principal tarea antes de subir a la nube no es crear más servidores: es consolidar una arquitectura oficial de producción, resolver migraciones, almacenamiento, contratos blockchain, relayer, backups y pruebas reales.

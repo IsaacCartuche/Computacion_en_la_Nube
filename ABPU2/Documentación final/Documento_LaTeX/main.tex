@@ -1,0 +1,1384 @@
+%%%%%%%%%%%%%%%%%PAQUETES%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper,11pt]{article}
+\usepackage{fancyhdr}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage[left=2.5cm,top=2.5cm,right=2.5cm,bottom=4.5cm]{geometry}
+\emergencystretch=2em
+\usepackage[T1]{fontenc}
+\usepackage{amsfonts}
+\usepackage[utf8]{inputenc}
+\usepackage{enumerate}
+\usepackage{indentfirst}
+\usepackage{lipsum}
+\usepackage{biblatex}
+\usepackage{array}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\addbibresource{books.bib}
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{8000}
+
+%--------------------------------
+%%%%%%%%%%%%%%%%%%%ENCABEZADO%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pagestyle{fancy}
+\renewcommand{\headrulewidth}{0pt}
+\makeatletter\def\tabularxcolumn#1{m{#1}}\makeatother
+\fancyhead[R]{\includegraphics[height=45pt]{logo.jpeg}}
+\lhead{ \textbf{Universidad Nacional de Loja} \\ \textbf{Carrera en Computación} \\ \textbf{Facultad de Energía las Industrias y los Recursos Naturales no Renovables}}
+\setlength{\headheight}{80pt}
+%%%%%%%%%%%%%%%%%%%%RODAPÉ%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\cfoot{}
+\rfoot{\thepage}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%DATOS%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+\begin{center}
+\textbf{Componente Autónomo} \\
+\vspace{0.5cm}
+\textbf{Evaluación de Arquitecturas de Despliegue en AWS para el Proyecto AllpaOrigen}
+\end{center}
+\begin{flushleft}
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|}
+\hline
+   \textbf{Estudiantes} & Ariana Córdova, Jasiel Quezada, Isaac Cartuche, Israel Rodriguez \\
+\hline
+   \textbf{Paralelo} & 6º A \\
+\hline
+   \textbf{Professor} & Ing. Cristian Narváez G. Mg.Sc. \\
+\hline
+   \textbf{Unidad} & Unidad 02 \\
+\hline
+   \textbf{Fecha} & 29/12/2026 \\
+\hline
+   \textbf{Uso de IA:} & Si \\
+\hline
+   \textbf{Calificación:} &  \\
+\hline
+\end{tabularx}
+\end{flushleft}
+
+\section{Introducción y Contexto Técnico}
+
+\subsection{Descripción de la aplicación}
+AllpaOrigen es una plataforma de trazabilidad de café con enfoque EUDR estructurada como un monorepo con arquitectura de microservicios. A diferencia de una aplicación web monolítica, el sistema se compone de múltiples frontends (SSR y estáticos), múltiples backends independientes (FastAPI), una aplicación móvil offline-first, un worker privado para blockchain (Polygon), bases de datos independientes (PostgreSQL con PostGIS) y almacenamiento de archivos pesados (documentos y productos GeoTIFF/COG).
+
+El núcleo del sistema para el despliegue está compuesto por FrontEnd (Astro SSR), auth-service, exped-service, diagnostico-service y supplier-service, con auth-service consumiendo sender-service y exped-service conectando a Polygon mediante anchor-worker. E-Commerce, Agrobamba y Engram se tratan como proyectos separados y no se mezclan en el alcance productivo del núcleo EUDR.
+
+\subsection{Alcance del proyecto de infraestructura}
+El presente documento presenta un estudio comparativo de arquitecturas de despliegue para el núcleo EUDR de AllpaOrigen sobre tres plataformas de nube: AWS, Azure y Render. Para AWS se evalúan cuatro opciones: (1) arquitectura totalmente serverless, (2) arquitectura basada en contenedores gestionados con Amazon ECS Fargate, (3) arquitectura sobre instancias Amazon EC2 con Auto Scaling, y (4) arquitectura híbrida (Amplify Hosting para frontend y BFF, Lambda para servicios ligeros, ECS Fargate para backend pesado). Para Azure se evalúan tres enfoques: Azure Container Apps, Azure App Service (Linux) y Azure Kubernetes Service (AKS). Para Render se evalúan tres opciones de despliegue (Opción A con Render Postgres + Cloudinary, Opción B con Render + Neon + Cloudinary, y Opción C con mapas del dron en Cloudflare R2) y tres escenarios de uso (Académico/MVP, Producción ligera, Producción full). Además, se evalúan plataformas especializadas complementarias: Vercel para el hosting de frontends y sitios estáticos, y Supabase para bases de datos PostgreSQL administradas con PostGIS, autenticación y almacenamiento de archivos. Se incluyen valoraciones de costos mensuales y anuales, tipos de instancias o servicios, modelos de compra, rendimiento, seguridad, capacidades y formas de despliegue, migraciones desde otras plataformas, y dificultad de mantenibilidad. También se presentan supuestos de uso para escenarios de carga normal y baja (piloto).
+
+\section{Análisis de la Arquitectura de Red en AWS}
+
+\subsection{Opción 1: Arquitectura Totalmente Serverless}
+
+\subsubsection{Topología de despliegue}
+La arquitectura totalmente serverless propuesta para el núcleo EUDR de AllpaOrigen elimina la necesidad de administrar servidores, instancias o clústeres de contenedores. La capa de presentación está compuesta por el portal web en Astro SSR y la landing de Agrobamba\_Web desplegados en AWS Amplify Hosting, conectados a sus respectivos repositorios de código para habilitar el despliegue continuo por push. Amplify gestiona automáticamente el build, el renderizado de servidor, la entrega mediante su red de distribución de contenido integrada y la provisión de certificados SSL públicos para dominios personalizados.
+
+La capa de lógica de negocio se implementa como funciones AWS Lambda expuestas mediante Amazon API Gateway en modo HTTP API, el cual constituye el punto de entrada único para el frontend, la aplicación móvil y cualquier cliente externo. Cada microservicio del núcleo (auth-service, exped-service, diagnostico-service, supplier-service y sender-service) se reempaqueta como una o varias funciones Lambda, de modo que auth-service maneja autenticación, sesiones, roles y wallets; exped-service gestiona productores, fincas, parcelas, expedientes, lotes y trazabilidad; diagnostico-service procesa diagnóstico agroambiental, fichas, estudios y monitoreo aéreo; supplier-service opera el marketplace de insumos; y sender-service envía correos transaccionales mediante Amazon SES. El BFF del FrontEnd, actualmente ubicado en FrontEnd/src/pages/api/, se reimplementa como funciones Lambda o funciones serverless de Amplify para que el navegador nunca consuma directamente APIs internas ni reciba claves de servidor a servidor.
+
+La capa de persistencia relacional se aloja en Amazon Aurora Serverless v2 con motor PostgreSQL, creando una base de datos lógica por servicio (auth, exped, diagnostico y supplier) con credenciales separadas. Para diagnostico-service se habilita la extensión PostGIS para soportar geometrías y productos espaciales. El almacenamiento de objetos, documentos privados, productos aéreos, GeoTIFF, COG, informes y datos públicos de lotes se migra a Amazon S3, reemplazando los volúmenes Docker locales y el uso opcional de Cloudinary. Las credenciales y claves sensibles (SECRET\_KEY, INTERNAL\_API\_KEY, DATABASE\_URL, RELAYER\_PRIVATE\_KEY, POLYGON\_PRIVATE\_KEY, claves de IA y RESEND\_API\_KEY) se almacenan en AWS Secrets Manager, mientras que la configuración no sensible (URLs públicas, CORS, endpoints de Firebase y Supabase) puede residir en AWS Systems Manager Parameter Store.
+
+La observabilidad se centraliza en Amazon CloudWatch para logs, métricas y alarmas, y el envío de correo transaccional se delega en Amazon SES en sustitución de Resend. El anchor-worker y los contratos blockchain en Polygon Amoy se mantienen fuera del alcance serverless inmediato por su naturaleza de conexión prolongada y dependencia de clave privada de relayer, pudiendo ejecutarse como una tarea Lambda programada de corta duración o como proceso externo en una instancia ligera si se requiere continuidad. E-Commerce, Agrobamba y Engram se tratan como proyectos independientes y no se incluyen en este cálculo de costos del núcleo EUDR.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{diagrama_opcion1.png}
+\caption{Diagrama de despliegue con Arquitectura Serverless.}
+\label{fig:opcion1}
+\end{figure}
+
+\subsubsection{Decisiones de diseño: servicios, modos de compra y justificación de costo}
+En una arquitectura totalmente serverless no existen instancias tradicionales cuya clase o tipo deba seleccionarse, por lo que la decisión de diseño recae en la dimensión de los recursos serverless y en el modelo de pago por uso. AWS Amplify Hosting se contrata en el plan Basic, que tiene costo mensual cero y ofrece hasta cinco aplicaciones, dos entornos por aplicación, dos backends, cinco vCPU-horas de compute incluyendo builds, 400 GB-horas de memoria, un millón de solicitudes CDN, 100 GB de transferencia de datos y 100 BCU-horas de compute de backend. Este plan es suficiente para la etapa inicial del proyecto con veinte builds mensuales estimados, doscientas mil solicitudes SSR mensuales y cincuenta gigabytes de transferencia, sin que se generen cargos mientras no se supere dicho allowance.
+
+Amazon API Gateway se contrata en modalidad HTTP API bajo el modelo de pago por uso. Para dos millones de solicitudes mensuales estimadas, el costo es de aproximadamente dos dólares al mes, ya que la primera tarifa es de un dólar por millón de solicitudes para los primeros trescientos millones. HTTP API se selecciona en lugar de REST API porque el proyecto no requiere usage plans avanzados, API keys por cliente, caché nativa ni validación de solicitudes en la puerta de enlace; las funciones Lambda y los propios microservicios FastAPI ya manejan autenticación JWT y autorización interna. HTTP API ofrece una latencia menor y un costo aproximadamente un tercio del de REST API, lo cual resulta adecuado para un backend de microservicios expuesto a un frontend y una aplicación móvil.
+
+AWS Lambda se contrata bajo demanda, sin compromiso de permanencia ni concurrencia provista. El nivel gratuito incluye un millón de solicitudes y cuatrocientos mil GB-segundos de cómputo al mes, de forma permanente. Con dos millones de solicitudes mensuales, un millón se cubre con el nivel gratuito y el segundo millón cuesta aproximadamente cero con veinte centavos al mes. La duración de ejecución se dimensiona con funciones de quinientos veinticuatro megabytes de memoria y un tiempo promedio de trescientos milésimas de segundo por solicitud, lo que genera unos trescientos mil GB-segundos mensuales, dentro del allowance gratuito de cuatrocientos mil GB-segundos. No se habilita concurrencia provista porque las cargas son esporádicas y el proyecto se encuentra en etapa inicial, evitando así el cargo fijo de mantener entornos pre-inicializados.
+
+Amazon Aurora Serverless v2 se selecciona para las bases de datos relacionales con capacidad mínima de cero punto cinco ACU por instancia y capacidad máxima adecuada al pico esperado. Se factura por ACU-hora a cero con doce centavos en Aurora Standard, con almacenamiento a cero con diez centavos por GB-mes y solicitudes de I/O a cero con veinte centavos por millón. Este modelo es coherente con la filosofía serverless porque permite que el costo de cómputo de las bases se ajuste a la carga real y llegue a cero durante periodos de inactividad, siempre que se configure la auto-pausa a cero ACU en versiones compatibles. La alternativa de usar Amazon RDS provisionado (por ejemplo, db.t4g.micro Single-AZ) implicaría un costo fijo mensual por instancia aunque la base tuviera poca actividad, lo cual encarece la opción serverless en una etapa inicial de bajo tráfico.
+
+Amazon S3 se usa en la clase Standard para objetos de acceso frecuente e Intelligent-Tiering para archivos con patrones de acceso impredecibles, sin compromiso de volumen ni cuota mensual. AWS Secrets Manager se contrata a cero con cuarenta centavos por secreto al mes y cero con cero punto cero cinco dólares por cada diez mil llamadas a API, suficiente para una veintena de secretos del núcleo EUDR. Amazon CloudWatch se usa dentro de su nivel gratuito tanto como sea posible, con cincuenta gigabytes de logs, doscientas métricas personalizadas y veinte alarmas estándar, aceptando un costo mensual moderado por ingestión de logs y métricas. Amazon SES se contrata en el plan à la carte a cero con diez centavos por cada mil correos, adecuado para cinco mil correos transaccionales mensuales.
+
+La justificación de costo global de esta opción radica en que la mayor parte del gasto mensual recae en la base de datos Aurora Serverless v2 y en los logs de CloudWatch, mientras que el cómputo de funciones Lambda, el frontend de Amplify y el gateway de API tienen costos marginales o nulos en el volumen estimado. Para una aplicación universitaria en fase inicial con cinco mil usuarios y dos millones de peticiones mensuales, el modelo serverless paga solo por lo consumido y evita el costo fijo de instancias siempre encendidas, resultando en la alternativa más barata entre las cuatro evaluadas para este escenario.
+
+\subsubsection{Estrategia de almacenamiento y persistencia adoptada}
+La estrategia de almacenamiento se basa en la separación estricta entre datos relacionales, objetos y secretos, eliminando el riesgo de disco efímero identificado en la documentación del proyecto al usar Render o Docker Compose local. Las bases de datos relacionales auth, exped, diagnostico y supplier se implementan como bases lógicas separadas dentro de Amazon Aurora Serverless v2, cada una con su propio usuario y credenciales, evitando compartir una única instancia o credencial para todos los servicios. Para diagnostico-service se habilita PostGIS para soportar geometrías, productos GeoTIFF y COG, y monitoreo aéreo, manteniendo los metadatos espaciales en la base relacional y los archivos binarios más pesados en S3.
+
+El almacenamiento de objetos se centraliza en Amazon S3 con buckets privados para documentos de expedientes, informes y productos aéreos internos, y buckets públicos con distribución mediante CloudFront o el CDN integrado de Amplify para datos públicos de trazabilidad de lotes. Se configuran políticas de ciclo de vida para mover objetos de acceso infrecuente a clases más económicas (Standard-IA o Intelligent-Tiering) y para archivar en Glacier Flexible Retrieval o Deep Archive los backups y registros de auditoría que no requieran recuperación inmediata. El versionado y el bloqueo de acceso público por defecto (S3 Block Public Access) se activan para prevenir exposición accidental de datos sensibles.
+
+Las credenciales y secretos se almacenan en AWS Secrets Manager, nunca en variables de entorno del frontend, en el código fuente ni en repositorios. Los microservicios backend recuperan sus secretos mediante el SDK de AWS con el AWS Parameters and Secrets Lambda extension o cacheando el valor en el entorno de ejecución para reducir llamadas a GetSecretValue y evitar encarecer la factura. La configuración no sensible se aloja en Systems Manager Parameter Store en el nivel estándar, que es gratuito para hasta diez mil parámetros y valores de hasta cuatro kilobytes.
+
+La estrategia de respaldo incluye copias de seguridad automáticas de Aurora Serverless v2 con retención de hasta treinta y cinco días, almacenamiento de backup gratuito hasta el cien por ciento del almacenamiento provisionado de la base de datos, y snapshots manuales para puntos de restauración específicos. Aunque la documentación del proyecto advierte que falta probar restauración real de backups, en esta arquitectura se programa una prueba de restauración trimestral en un entorno de preproducción para validar la integridad de los datos antes de considerar el despliegue productivo.
+
+\subsubsection{Estado del empaquetamiento en contenedores y plan de despliegue}
+El proyecto AllpaOrigen ya cuenta con manifiestos Docker y Docker Compose para sus microservicios FastAPI, lo que significa que el backend está parcialmente empaquetado en contenedores en su entorno local. Sin embargo, en la arquitectura serverless seleccionada las funciones Lambda no se ejecutan sobre instancias de contenedores gestionadas por el usuario, sino que AWS ejecuta el código en entornos de ejecución administrados. Cada microservicio FastAPI puede empaquetarse como una función Lambda de dos formas: como un archivo ZIP con las dependencias de Python necesarias, o como una imagen de contenedor almacenada en Amazon ECR de hasta diez gigabytes. La segunda opción es preferible para este proyecto porque permite reutilizar los Dockerfiles existentes, mantener las dependencias de Prisma, Psycopg, Shapely, NumPy, PyProj, Rasterio y GDAL sin reempaquetado manual, y simplificar la migración desde Docker Compose local.
+
+El plan de despliegue se estructura en fases. La fase uno consiste en containerizar cada microservicio con su propio Dockerfile optimizado para Lambda (usando la imagen base de Python de AWS o una imagen slim), subir las imágenes a Amazon ECR y definir las funciones Lambda con los roles de IAM correspondientes que otorguen permisos mínimos para acceder a S3, Secrets Manager, RDS y SES. La fase dos implica crear la API Gateway HTTP con rutas y etapas (dev, preprod, prod) apuntando a las funciones Lambda, configurar throttling y quotas por etapa, y definir dominios personalizados con certificados de AWS Certificate Manager. La fase tres despliega el frontend Astro en Amplify Hosting conectado al repositorio, con build automático por rama y variables de entorno configuradas en consola para evitar exponer claves internas al navegador. La fase cuatro migra las bases de datos locales a Aurora Serverless v2, ejecuta las migraciones de Prisma en un entorno controlado mediante el script db\_push\_protegido.py, y configura los backups automáticos. La fase cinco despliega el anchor-worker como una tarea Lambda programada o proceso externo, configura CloudWatch para observabilidad, y valida flujos completos con datos sintéticos antes de pasar a producción en Polygon Amoy.
+
+El despliegue de frontend y backend puede orquestarse mediante AWS CodePipeline o GitHub Actions, integrando pruebas unitarias y de integración antes de promover cambios a producción. Como el proyecto carece de .git en el entorno revisado, se recomienda inicializar un repositorio remoto y configurar ramas de protección antes de automatizar el despliegue continuo.
+
+\subsubsection{Riesgos identificados y medidas de mitigación}
+El principal riesgo de la arquitectura serverless es el costo impredecible de diagnostico-service si se intenta ejecutar en Lambda el procesamiento de archivos GeoTIFF y COG grandes, ya que Lambda tiene un límite de quince minutos de ejecución y el costo por GB-segundo supera al de un contenedor siempre encendido para cargas intensivas y prolongadas. La mitigación consiste en mantener diagnostico-service fuera de Lambda para tareas de procesamiento pesado, ejecutándolo como una función Lambda solo para consultas ligeras y derivando el procesamiento de productos aéreos a un contenedor Fargate o EC2 bajo demanda, o bien limitando el tamaño de los archivos procesados por invocación.
+
+Otro riesgo relevante es el costo de Aurora Serverless v2 si las bases de datos permanecen activas la mayor parte del mes, pues por ACU-hora puede resultar más caro que una instancia RDS provisionada equivalente. Se mitiga configurando la capacidad mínima en cero ACU para permitir auto-pausa, definiendo capacidades máximas acordes al pico observado, y monitorizando el consumo mensual para migrar a RDS provisionado si el uso sostenido supera el veinticinco al treinta por ciento del pico.
+
+El costo y la complejidad de gestionar muchos secretos en Secrets Manager a cero con cuarenta centavos por secreto al mes pueden sumar gastos innecesarios si se crea un secreto por cada variable de configuración. La mitigación es usar Secrets Manager solo para credenciales y claves sensibles, y usar Parameter Store estándar para configuración pública y no sensible.
+
+La dependencia de API Gateway añade una capa de costo por solicitud que, aunque baja (un dólar por millón en HTTP API), se suma al costo de Lambda. Para volúmenes muy altos se evalúa exponer algunos servicios directamente mediante Application Load Balancer frente a Fargate, pero para el volumen inicial de dos millones de solicitudes mensuales API Gateway sigue siendo la opción más económica y sencilla.
+
+La seguridad del anchor-worker y la clave privada del relayer de Polygon representa un riesgo financiero y operativo, pues paga gas en transacciones blockchain. La mitigación consiste en almacenar la clave exclusivamente en Secrets Manager, nunca incluirla en el frontend ni en variables expuestas al navegador, ejecutar el worker en un entorno aislado con roles de IAM mínimos, y establecer límites de gas y alertas de monitoreo para detectar transacciones inesperadas.
+
+El cumplimiento de la normativa EUDR y la trazabilidad blockchain requieren que los contratos en Polygon Amoy se desplieguen y verifiquen oficialmente antes de producción, con validación de vectores cruzados entre Python, TypeScript y Solidity. Se mitiga programando auditorías de los contratos HuellaTrazabilidad, HuellaTrazabilidadV2 y RegistroValidacionFinca, y definiendo una estrategia de migración de tablas M3 heredadas con el script db\_push\_protegido.py sin usar --accept-data-loss.
+
+Finalmente, la falta de pruebas automatizadas completas, el error histórico de astro check en el FrontEnd y la ausencia de un build real de la aplicación móvil son riesgos de calidad que se mitigan ejecutando pruebas de carga, restauraciones de backup y validaciones de CORS por ambiente antes de pasar al entorno productivo, y priorizando la corrección de los errores de Astro y la configuración del despliegue móvil en fases posteriores al despliegue del núcleo backend.
+
+\subsubsection{Valoración de costos estimada (mensual y anual)}
+Con base en los supuestos definidos para el núcleo EUDR (cinco mil usuarios activos mensuales, dos millones de peticiones API, ciento sesenta y cinco gigabytes de bases de datos, quinientos gigabytes de almacenamiento en S3, cinco mil correos transaccionales mensuales, veinte builds mensuales en Amplify y doscientas mil solicitudes SSR), se presenta a continuación el costo mensual estimado en la región us-east-1, en dólares estadounidenses, con precios referenciales sujetos a confirmación en la calculadora de AWS.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Componente & Servicio & Concepto estimado & Costo mensual \\
+\hline
+Frontend & Amplify Hosting Basic & Builds, SSR, CDN, transferencia dentro del allowance & \$0.00 \\
+\hline
+API & API Gateway HTTP & 2 millones de solicitudes mensuales & \$2.00 \\
+\hline
+Cómputo backend & AWS Lambda & 1 millón de solicitudes billable más GB-segundos dentro del free tier & \$0.20 \\
+\hline
+Bases de datos & Aurora Serverless v2 & 4 bases, 2 ACU promedio, 165 GB storage, I/O mensual & \$201.70 \\
+\hline
+Almacenamiento objetos & Amazon S3 & 500 GB Standard, PUT/GET, transferencia salida & \$21.40 \\
+\hline
+Secretos & Secrets Manager & 20 secretos y 2,000 llamadas API & \$8.01 \\
+\hline
+Observabilidad & CloudWatch & 50 GB logs, 200 métricas, 20 alarmas & \$87.00 \\
+\hline
+Correo transaccional & Amazon SES & 5,000 emails plan à la carte & \$0.50 \\
+\hline
+\textbf{Total mensual estimado} & & & \textbf{\$320.81} \\
+\hline
+\textbf{Total anual estimado} & & & \textbf{\$3,849.72} \\
+\hline
+\end{tabularx}
+\caption{Valoración de costos mensual - Opción 1 (Serverless)}
+\label{tab:opcion1-costos}
+\end{table}
+
+El costo mensual de aproximadamente trescientos veinte dólares con ochenta y un centavos y el costo anual de unos tres mil ochocientos cuarenta y nueve dólares con setenta y dos centavos convierten a esta arquitectura en la alternativa más eficiente y barata para la etapa inicial del proyecto, toda vez que no existen cargos fijos por servidores siempre encendidos y el pago se ajusta al consumo real. Es importante advertir que los costos de Aurora Serverless v2 y CloudWatch son los más sensibles al crecimiento de uso; si el número de usuarios o el volumen de peticiones aumenta significativamente, deberá reevaluarse la conveniencia de migrar las bases de datos a RDS provisionado y optimizar la ingestión de logs para evitar que la factura supere el presupuesto disponible.
+
+\subsubsection{Rendimiento, seguridad, capacidades y formas de despliegue}
+Desde el punto de vista del rendimiento, AWS Lambda escala automáticamente en función del número de solicitudes concurrentes, sin necesidad de aprovisionar capacidad previa, lo cual es adecuado para patrones de tráfico variables como los esperados en una plataforma de trazabilidad agrícola con picos durante campañas de acopio y registro de labores. API Gateway HTTP ofrece baja latencia y se integra nativamente con Lambda, permitiendo que el frontend Astro SSR y la aplicación móvil consuman los microservicios con tiempos de respuesta acordes a una aplicación web y móvil empresarial. Amplify Hosting entrega el frontend mediante su red de distribución de contenido integrada, reduciendo la latencia para usuarios finales y soportando dominios personalizados con SSL gestionado.
+
+En materia de seguridad, la arquitectura serverless aprovecha el modelo de responsabilidad compartida de AWS: AWS gestiona la seguridad de la infraestructura subyacente y el cliente es responsable de configurar correctamente los roles de IAM, los security groups de las bases de datos, los secretos en Secrets Manager y las políticas de acceso a S3. El uso de AWS Certificate Manager para certificados SSL públicos, la integración con AWS WAF opcional en Amplify o API Gateway, y el control de acceso basado en roles por microservicio reducen la superficie de ataque. La separación de bases de datos lógicas por servicio y el uso de credenciales individuales cumplen con el principio de privilegio mínimo y evitan que un compromiso en un servicio exponga los datos de todos los demás.
+
+Las capacidades de la plataforma incluyen escalado automático sin intervención humana, alta disponibilidad regional de los servicios administrados, copias de seguridad automáticas de Aurora, versionado de objetos en S3 y monitoreo centralizado en CloudWatch. Las formas de despliegue son nativas de la nube: despliegue continuo conectado a repositorio para Amplify, implementación de funciones Lambda mediante consola, CLI de AWS, CloudFormation, AWS SAM o CodePipeline, y migración de bases de datos mediante clientes estándar de PostgreSQL y las herramientas de migración de Prisma.
+
+La migración desde la plataforma actual (Docker Compose local y manifiestos fragmentados de Render) requiere reempaquetar los microservicios FastAPI como funciones Lambda o imágenes de contenedor para ECR, reconfigurar las variables de entorno en Secrets Manager y Parameter Store, y rediseñar el BFF del FrontEnd para que actúe como capa de seguridad entre el navegador y las APIs internas. Aunque existe un esfuerzo inicial de reingeniería, la migración es viable porque los servicios ya están desacoplados y contenedorizados, y no requiere cambiar el lenguaje de programación ni la arquitectura de microservicios.
+
+\subsubsection{Mantenibilidad y operación}
+La mantenibilidad de la arquitectura serverless es alta en términos de ausencia de gestión de servidores: no hay parcheo de sistemas operativos, no hay actualizaciones de contenedores ni clústeres que administrar, y AWS se encarga del escalado, parcheo y disponibilidad de los servicios subyacentes. Sin embargo, la complejidad se desplaza hacia la gestión de funciones distribuidas, la depuración de trazas entre múltiples funciones Lambda, el versionado de imágenes de contenedor en ECR y la configuración correcta de permisos de IAM para cada microservicio. Para mitigar esta complejidad se recomienda usar AWS CloudWatch Logs Insights para consultar errores en los microservicios, AWS X-Ray para rastrear solicitudes entre funciones, y definir convenciones claras de nombres de funciones, etapas de API y nombres de secretos.
+
+La operatividad diaria se reduce a monitorear el consumo de ACU de las bases de datos, revisar las métricas de invocación y errores de Lambda, supervisar los costos de ingestión de logs en CloudWatch y garantizar que los backups automáticos de Aurora se ejecuten correctamente. Dado que el proyecto carece actualmente de pruebas completas demostradas, se recomienda implementar un pipeline de pruebas automatizadas antes de promover cualquier cambio a producción, y establecer una ventana de mantenimiento mensual para revisar límites de concurrency, políticas de ciclo de vida de S3 y rotación de secretos.
+
+\subsubsection{Valoración de costos con supuestos de baja carga (escenario piloto)}
+Este escenario asume una operación piloto temprana del núcleo EUDR con entre quinientos y mil usuarios activos mensuales, entre doscientos mil y quinientos mil peticiones API mensuales, aproximadamente dieciocho gigabytes totales en las bases de datos (uno para auth, cinco para exped, diez para diagnostico y dos para supplier), entre cincuenta y cien gigabytes en Amazon S3, quinientos correos transaccionales mensuales, cinco builds mensuales en Amplify y unas veinte mil solicitudes SSR mensuales.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Componente & Servicio & Concepto estimado (baja carga) & Costo mensual estimado \\
+\hline
+Frontend & Amplify Hosting Basic & 5 builds, 20,000 solicitudes SSR, dentro del allowance & \$0.00 \\
+\hline
+API & API Gateway HTTP & 350,000 solicitudes, dentro del nivel gratuito & \$0.00 \\
+\hline
+Cómputo backend & AWS Lambda & 350,000 solicitudes, dentro del nivel gratuito & \$0.00 \\
+\hline
+Bases de datos & Aurora Serverless v2 & 4 bases, 18 GB storage, 0.5 ACU promedio con auto-pausa & \$45.60 \\
+\hline
+Almacenamiento objetos & Amazon S3 & 75 GB Standard, PUT/GET, transferencia salida & \$3.00 \\
+\hline
+Secretos & Secrets Manager & 20 secretos y llamadas mínimas & \$8.02 \\
+\hline
+Observabilidad & CloudWatch & 10 GB logs, métricas y alarmas reducidas & \$5.50 \\
+\hline
+Correo transaccional & Amazon SES & 500 emails plan à la carte & \$0.05 \\
+\hline
+\textbf{Total mensual estimado} & & & \textbf{\$62.17} \\
+\hline
+\textbf{Total anual estimado} & & & \textbf{\$746.04} \\
+\hline
+\end{tabularx}
+\caption{Valoración de costos mensual - Opción 1 (Escenario Piloto)}
+\label{tab:opcion1-piloto}
+\end{table}
+
+En este escenario de baja carga, la arquitectura totalmente serverless se vuelve aún más eficiente porque la mayoría de los servicios entran dentro de los niveles gratuitos de AWS (API Gateway HTTP, Lambda, Amplify Basic). El costo mensual estimado cae de aproximadamente 320.81 dólares a entre 60 y 90 dólares mensuales, dependiendo principalmente del consumo de ACU de Aurora Serverless v2 y de si se habilita la auto-pausa a cero ACU durante periodos de inactividad.
+
+Conclusión. La arquitectura totalmente serverless basada en Amplify Hosting, API Gateway HTTP, AWS Lambda, Aurora Serverless v2, Amazon S3, Secrets Manager, CloudWatch y SES constituye la alternativa más eficiente y barata para el despliegue inicial del núcleo EUDR de AllpaOrigen en AWS. Ofrece costos mensuales bajos y predecibles en el volumen estimado, elimina la administración de servidores, soporta la naturaleza de microservicios del backend y separa claramente el frontend del backend. Sus principales riesgos están asociados al crecimiento de las bases de datos y al procesamiento de archivos grandes en diagnostico-service, los cuales pueden mitigarse con ajustes de capacidad, auto-pausa y, si es necesario, la integración de contenedores Fargate para tareas pesadas en una etapa posterior.
+
+\subsection{Opción 2: Arquitectura Basada en Contenedores Gestionados (ECS Fargate)}
+
+\subsubsection{Topología de despliegue}
+La segunda arquitectura propuesta para el núcleo EUDR de AllpaOrigen se basa en contenedores gestionados con Amazon Elastic Container Service sobre AWS Fargate. En este modelo, el FrontEnd en Astro SSR sigue desplegándose en AWS Amplify Hosting, conectado a su repositorio de código para habilitar el despliegue continuo por push, con certificados SSL públicos gestionados y entrega mediante la red de distribución de contenido integrada de Amplify. La capa de lógica de negocio, en cambio, no se implementa como funciones serverless, sino como tareas de contenedor ejecutadas sobre Fargate, sin necesidad de administrar clústeres de instancias EC2 ni el plano de control de ECS. Cada microservicio del núcleo (auth-service, exped-service, diagnostico-service, supplier-service y sender-service) se empaqueta en su propia imagen de Docker, se almacena en Amazon Elastic Container Registry y se ejecuta como una tarea de Fargate con su propia asignación de CPU y memoria. Los servicios se exponen mediante un Application Load Balancer que reparte el tráfico y termina TLS, con target groups por microservicio y health checks para detectar instancias no saludables. La capa de persistencia relacional se aloja en Amazon RDS para PostgreSQL, con una instancia dedicada por base de datos lógica (auth, exped, diagnostico y supplier) o una instancia principal con múltiples bases separadas lógicamente y credenciales individuales. Para diagnostico-service se habilita la extensión PostGIS para soportar geometrías y productos espaciales. El almacenamiento de objetos, documentos privados, productos aéreos, GeoTIFF, COG, informes y datos públicos de lotes se migra a Amazon S3, eliminando el riesgo de disco efímero detectado en la plataforma actual. Las credenciales y claves sensibles se protegen en AWS Secrets Manager y la configuración no sensible puede residir en AWS Systems Manager Parameter Store. La observabilidad se centraliza en Amazon CloudWatch, el correo transaccional se envía mediante Amazon SES en sustitución de Resend, y el anchor-worker se ejecuta como una tarea de Fargate programada o un proceso externo aislado. E-Commerce, Agrobamba y Engram se mantienen como proyectos independientes y no se incluyen en este cálculo del núcleo EUDR.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{diagrama_opcion2.png}
+\caption{Diagrama de despliegue para arquitectura de contenedores.}
+\label{fig:opcion2}
+\end{figure}
+
+\subsubsection{Decisiones de diseño: tipo de instancia, modelo de compra y justificación de costo}
+En la arquitectura basada en ECS Fargate no se elige una clase de instancia EC2 tradicional, porque Fargate abstrae la infraestructura subyacente y el usuario define directamente la CPU y la memoria que solicita cada tarea. Para los microservicios del núcleo EUDR se asignan los siguientes recursos, basados en las responsabilidades y el volumen estimado de cada servicio: auth-service recibe cero punto cinco vCPU y un gigabyte de memoria, exped-service recibe un vCPU y dos gigabytes de memoria, diagnostico-service recibe dos vCPUs y ocho gigabytes de memoria, supplier-service recibe cero punto cinco vCPU y un gigabyte de memoria, y sender-service recibe cero punto dos vCPU y cero punto cinco gigabytes de memoria. Todas las tareas se ejecutan las setecientas treinta horas del mes, salvo el anchor-worker, que se modela como una tarea programada que se ejecuta doce veces al día durante cinco minutos cada vez, con cero punto cinco vCPU y un gigabyte de memoria, porque su función es anclar transacciones a Polygon de forma periódica y no requiere permanencia continua. Estas asignaciones se justifican porque auth-service y supplier-service son servicios ligeros de consulta y escritura esporádica, exped-service requiere más memoria por el volumen de consultas de trazabilidad y las relaciones entre entidades, y diagnostico-service necesita la mayor dotación por el uso de PostGIS, el procesamiento de archivos raster y los trabajos asíncronos de análisis agroambiental.
+
+En cuanto al modelo de compra, se selecciona Fargate On-Demand para la etapa inicial del proyecto, con un precio de cero punto cero cuatro cero cuatro ocho dólares por vCPU-hora y cero punto cero cuatro cuatro cuatro cinco dólares por GB-hora de memoria en la región us-east-1 para arquitectura Linux x86. Se descarta Fargate Spot para las tareas siempre encendidas del núcleo porque, aunque ofrece hasta un setenta por ciento de descuento, las instancias pueden ser interrumpidas con dos minutos de aviso, lo cual no es aceptable para servicios de autenticación, trazabilidad y diagnóstico que requieren continuidad operativa. Se descarta también Compute Savings Plans en esta fase inicial porque exige un compromiso de gasto por hora durante uno o tres años, y el proyecto aún no tiene un patrón de uso estable que justifique ese compromiso; sin embargo, se recomienda evaluar Savings Plans en una segunda etapa una vez validada la arquitectura y estabilizado el tráfico. Esta decisión tiene como consecuencia directa un costo base mensual más predecible que la arquitectura serverless, pues se paga por los recursos solicitados durante todo el mes, independientemente de que el tráfico sea bajo en ciertos periodos. La ventaja es que se elimina la incertidumbre de costos por picos de invocaciones de Lambda y se obtiene un comportamiento de rendimiento más estable para servicios con conexión prolongada, como exped-service y diagnostico-service.
+
+El Application Load Balancer se despliega en dos zonas de disponibilidad para garantizar alta disponibilidad, con un costo fijo de cero punto cero veintidos cinco dólares por hora (aproximadamente dieciocho con cuarenta y tres centavos mensuales) más cero punto cero cinco dólares por hora por cada dirección IPv4 pública (aproximadamente siete con treinta centavos mensuales para dos zonas). El costo de Unidades de Capacidad de Balanceador de Carga (LCU) se estima bajo en los primeros meses debido al tráfico inicial moderado, por lo que el componente dominante del ALB es su costo fijo de operación. Esta inversión se justifica porque el balanceador centraliza la terminación TLS, distribuye el tráfico entre las tareas de Fargate y permite enrutar por path hacia cada microservicio, lo cual es esencial en un sistema de microservicios donde el frontend y la aplicación móvil no deben conocer la dirección interna de cada servicio.
+
+La estrategia de modelo de compra para las bases de datos en Amazon RDS se basa en instancias Single-AZ durante la etapa de desarrollo y preproducción, con la intención de migrar a Multi-AZ en producción para alta disponibilidad. Se propone utilizar instancias db.t4g.small para auth y supplier, y db.t4g.medium para exped y diagnostico, con almacenamiento gp3. Este modelo ofrece un equilibrio entre costo y rendimiento para una etapa inicial sin sobreaprovisionar capacidad, aunque asume el riesgo de no tener failover automático hasta que se justifique el costo adicional de Multi-AZ.
+
+\subsubsection{Estrategia de almacenamiento y persistencia adoptada}
+La estrategia de almacenamiento se centra en eliminar el disco efímero de Docker y Render, que representaba un riesgo de pérdida de archivos productivos en la plataforma actual. Toda la persistencia de objetos se centraliza en Amazon S3, con buckets privados para documentos de expedientes, informes y productos aéreos internos, y buckets públicos con distribución mediante CloudFront o el CDN integrado de Amplify para datos públicos de trazabilidad de lotes. Se configuran políticas de ciclo de vida para mover objetos de acceso infrecuente a clases más económicas (S3 Standard-IA o Intelligent-Tiering) y para archivar en Glacier Flexible Retrieval o Deep Archive los backups y registros de auditoría que no requieran recuperación inmediata. El versionado y el bloqueo de acceso público por defecto se activan para prevenir exposición accidental de datos sensibles.
+
+Las bases de datos relacionales auth, exped, diagnostico y supplier se implementan como bases lógicas separadas dentro de Amazon RDS para PostgreSQL, cada una con su propio usuario y credenciales, evitando compartir una única instancia o credencial para todos los servicios. Esta separación cumple con el principio de aislamiento entre microservicios y evita que un compromiso en una base de datos exponga los datos de todos los demás. Para diagnostico-service se habilita PostGIS para soportar geometrías, productos GeoTIFF y COG, y monitoreo aéreo, manteniendo los metadatos espaciales en la base relacional y los archivos binarios más pesados en S3. Las copias de seguridad automáticas de RDS se configuran con retención de hasta treinta y cinco días, y el almacenamiento de backup es gratuito hasta el cien por ciento del almacenamiento provisionado de la base de datos en la región. Aunque la documentación del proyecto advierte que falta probar restauración real de backups, en esta arquitectura se programa una prueba de restauración trimestral en un entorno de preproducción para validar la integridad de los datos antes de considerar el despliegue productivo.
+
+Las credenciales y secretos se almacenan en AWS Secrets Manager, nunca en variables de entorno del frontend, en el código fuente ni en repositorios. Los contenedores de Fargate recuperan sus secretos mediante el SDK de AWS o variables de entorno inyectadas desde Secrets Manager en tiempo de ejecución, con roles de IAM de task role que otorgan permisos mínimos para acceder únicamente a los secretos necesarios. La configuración no sensible, como URLs públicas, puntos finales de Firebase y Supabase, y valores de CORS, se aloja en Systems Manager Parameter Store en el nivel estándar, que es gratuito para hasta diez mil parámetros y valores de hasta cuatro kilobytes, reduciendo costos frente a almacenar toda la configuración en Secrets Manager.
+
+El almacenamiento efímero de Fargate incluye veinte gigabytes por tarea sin costo adicional, suficiente para archivos temporales durante la ejecución, pero no se utiliza para persistencia de datos productivos. Para necesidades de almacenamiento compartido y persistente entre tareas, si surgieran en el futuro, se integraría Amazon Elastic File System o se mantendría Amazon S3 como destino único de objetos.
+
+\subsubsection{Estado del empaquetamiento en contenedores y plan de despliegue}
+El proyecto AllpaOrigen ya cuenta con manifiestos Docker y Docker Compose para sus microservicios FastAPI, lo que significa que el backend está parcialmente empaquetado en contenedores en su entorno local. Esta condición facilita significativamente la migración a ECS Fargate, porque las imágenes existentes pueden reutilizarse con ajustes mínimos para ejecutarse en el entorno gestionado de AWS. Cada microservicio FastAPI se empaqueta en su propia imagen de Docker y se almacena en Amazon ECR, con un registro de imagen por servicio y etiquetas de versión que permiten realizar despliegues blue-green o actualizaciones progresivas sin interrupción del servicio. Las definiciones de tarea de ECS especifican la familia, la CPU, la memoria, los contenedores, los puertos, las variables de entorno inyectadas desde Secrets Manager y Parameter Store, y los log drivers de CloudWatch para centralizar los registros.
+
+El plan de despliegue se estructura en fases. La fase uno consiste en revisar y optimizar los Dockerfiles existentes para Fargate, asegurar que las dependencias de Python (Prisma, Psycopg, Shapely, NumPy, PyProj, Rasterio, GDAL, HTTPX, Web3 y FastAPI) estén correctamente incluidas, y subir las imágenes a Amazon ECR. La fase dos implica crear el clúster de ECS con proveedor de capacidad Fargate, definir las definiciones de tarea para cada microservicio, crear los servicios de ECS con el número deseado de tareas y configurar el Application Load Balancer con target groups por servicio y health checks. La fase tres despliega las bases de datos en Amazon RDS, ejecuta las migraciones de Prisma en un entorno controlado mediante el script db\_push\_protegido.py sin usar --accept-data-loss, y configura los usuarios con privilegios mínimos por servicio. La fase cuatro despliega el FrontEnd en Astro en Amplify Hosting conectado al repositorio, con build automático por rama y variables de entorno configuradas en consola para evitar exponer claves internas al navegador. La fase cinco configura el anchor-worker como una tarea de Fargate programada mediante EventBridge, establece las reglas de enrutamiento y seguridad en el balanceador, y habilita CloudWatch para logs, métricas y alarmas. La fase seis valida flujos completos con datos sintéticos, prueba la restauración de backups y ajusta los recursos de vCPU y memoria según el comportamiento real antes de promover el entorno a producción en Polygon Amoy.
+
+El despliegue de frontend y backend puede orquestarse mediante AWS CodePipeline o GitHub Actions, integrando pruebas unitarias y de integración antes de promover cambios a producción. Como el proyecto carece de .git en el entorno revisado, se recomienda inicializar un repositorio remoto y configurar ramas de protección antes de automatizar el despliegue continuo. La aplicación móvil en Expo no se despliega en Fargate ni en Amplify como binario nativo; se distribuye mediante las tiendas de aplicaciones, aunque su backend consume las APIs expuestas por el balanceador de carga.
+
+\subsubsection{Riesgos identificados y medidas de mitigación}
+El principal riesgo de la arquitectura ECS Fargate es el costo fijo mensual por tareas siempre encendidas, incluso en periodos de bajo tráfico, lo cual encarece la operación en una etapa inicial comparado con la arquitectura serverless donde el pago es por uso. La mitigación consiste en dimensionar correctamente las tareas desde el inicio, evitar sobreaprovisionar memoria y CPU, y evaluar la transición a Compute Savings Plans una vez estabilizado el uso para obtener descuentos de hasta el sesenta y seis por ciento con compromiso de uno o tres años. Otro riesgo es que diagnostico-service procese archivos GeoTIFF y COG grandes dentro de tareas de Fargate con memoria limitada, lo cual podría provocar fallos por falta de memoria o tiempos de procesamiento prolongados. Se mitiga asignando suficientes recursos a la tarea de diagnostico-service, utilizando S3 para almacenar los archivos intermedios y finales, y considerando la ejecución de trabajos de procesamiento pesado como tareas Fargate Spot o bajo demanda si toleran interrupciones.
+
+La dependencia del Application Load Balancer introduce un costo fijo mínimo de aproximadamente veintitrés con setenta y tres centavos mensuales incluso sin tráfico, lo cual es relevante para un entorno de pruebas con presupuesto limitado. Se mitiga considerando la exposición directa de algunos servicios mediante service discovery de ECS o API Gateway en etapas de desarrollo, reservando el ALB para entornos de preproducción y producción donde se requiere alta disponibilidad y terminación TLS centralizada.
+
+La gestión de imágenes de contenedor en Amazon ECR genera costos de almacenamiento que deben considerarse, especialmente si se mantienen múltiples versiones de cada microservicio. Se mitiga con políticas de ciclo de vida de ECR que eliminen imágenes antiguas o no utilizadas automáticamente.
+
+La seguridad del anchor-worker y la clave privada del relayer de Polygon representa un riesgo financiero y operativo, pues paga gas en transacciones blockchain. La mitigación consiste en almacenar la clave exclusivamente en Secrets Manager, nunca incluirla en el frontend ni en variables expuestas al navegador, ejecutar el worker en un entorno aislado con roles de IAM mínimos, y establecer límites de gas y alertas de monitoreo para detectar transacciones inesperadas.
+
+El cumplimiento de la normativa EUDR y la trazabilidad blockchain requieren que los contratos en Polygon Amoy se desplieguen y verifiquen oficialmente antes de producción, con validación de vectores cruzados entre Python, TypeScript y Solidity. Se mitiga programando auditorías de los contratos HuellaTrazabilidad, HuellaTrazabilidadV2 y RegistroValidacionFinca, y definiendo una estrategia de migración de tablas M3 heredadas con el script db\_push\_protegido.py sin usar --accept-data-loss.
+
+Finalmente, la falta de pruebas automatizadas completas, el error histórico de astro check en el FrontEnd y la ausencia de un build real de la aplicación móvil son riesgos de calidad que se mitigan ejecutando pruebas de carga, restauraciones de backup y validaciones de CORS por ambiente antes de pasar al entorno productivo, y priorizando la corrección de los errores de Astro y la configuración del despliegue móvil en fases posteriores al despliegue del núcleo backend.
+
+\subsubsection{Valoración de costos estimada (mensual y anual)}
+Con base en los supuestos definidos para el núcleo EUDR (cinco mil usuarios activos mensuales, dos millones de peticiones API, ciento sesenta y cinco gigabytes de bases de datos, quinientos gigabytes de almacenamiento en S3, cinco mil correos transaccionales mensuales y veinte builds mensuales en Amplify), se presenta a continuación el costo mensual estimado en la región us-east-1, en dólares estadounidenses, con precios referenciales sujetos a confirmación en la calculadora de AWS.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Servicio & vCPU & Memoria (GB) & Costo mensual estimado \\
+\hline
+auth-service & 0.5 & 1 & \$18.02 \\
+\hline
+exped-service & 1 & 2 & \$36.04 \\
+\hline
+diagnostico-service & 2 & 8 & \$85.06 \\
+\hline
+supplier-service & 0.5 & 1 & \$18.02 \\
+\hline
+sender-service & 0.2 & 0.5 & \$7.53 \\
+\hline
+anchor-worker (tarea programada) & 0.5 & 1 & \$0.02 \\
+\hline
+\textbf{Subtotal Fargate} & & & \textbf{\$164.69} \\
+\hline
+\end{tabularx}
+\caption{Cómputo de contenedores con AWS Fargate - Opción 2}
+\label{tab:opcion2-fargate}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Componente & Concepto & Costo mensual estimado \\
+\hline
+Application Load Balancer & 730 horas en 2 zonas de disponibilidad & \$16.43 \\
+\hline
+Direcciones IPv4 públicas & 2 direcciones x \$0.005 x 730 horas & \$7.30 \\
+\hline
+LCU (tráfico bajo inicial) & Estimado bajo consumo & \$1.00 \\
+\hline
+\textbf{Subtotal ALB} & & \textbf{\$24.73} \\
+\hline
+\end{tabularx}
+\caption{Servicios de red y balanceo - Opción 2}
+\label{tab:opcion2-alb}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Base de datos & Clase de instancia & Almacenamiento gp3 & Costo mensual estimado \\
+\hline
+auth & db.t4g.small & 5 GB & \$23.94 \\
+\hline
+exped & db.t4g.medium & 50 GB & \$53.20 \\
+\hline
+diagnostico & db.t4g.medium & 100 GB & \$58.95 \\
+\hline
+supplier & db.t4g.small & 10 GB & \$24.51 \\
+\hline
+\textbf{Subtotal RDS} & & & \textbf{\$160.60} \\
+\hline
+\end{tabularx}
+\caption{Bases de datos con Amazon RDS - Opción 2}
+\label{tab:opcion2-rds}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Componente & Servicio & Concepto estimado & Costo mensual \\
+\hline
+Almacenamiento objetos & Amazon S3 & 500 GB Standard, PUT/GET, transferencia salida & \$34.50 \\
+\hline
+Secretos & Secrets Manager & 20 secretos y 2,000 llamadas API & \$8.01 \\
+\hline
+Observabilidad & CloudWatch & 50 GB logs, 200 métricas, 20 alarmas & \$87.00 \\
+\hline
+Correo transaccional & Amazon SES & 5,000 emails plan à la carte & \$0.50 \\
+\hline
+Frontend & Amplify Hosting Basic & Builds, SSR, CDN dentro del allowance & \$0.00 \\
+\hline
+\textbf{Subtotal servicios transversales} & & & \textbf{\$130.01} \\
+\hline
+\textbf{Total mensual estimado} & & & \textbf{\$480.03} \\
+\hline
+\textbf{Total anual estimado} & & & \textbf{\$5,760.36} \\
+\hline
+\end{tabularx}
+\caption{Costo total mensual - Opción 2 (ECS Fargate)}
+\label{tab:opcion2-total}
+\end{table}
+
+El costo mensual de aproximadamente cuatrocientos ochenta dólares con tres centavos y el costo anual de unos cinco mil setecientos sesenta dólares con treinta y seis centavos sitúan a esta arquitectura como una alternativa intermedia entre la arquitectura totalmente serverless y la arquitectura sobre instancias EC2. Es más cara que la opción serverless en la etapa inicial debido al costo fijo de las tareas de Fargate siempre encendidas y del Application Load Balancer, pero ofrece un rendimiento más estable y predecible para servicios con conexión prolongada y procesamiento de archivos grandes, como exped-service y diagnostico-service. Si el tráfico crece de forma sostenida, se recomienda evaluar Compute Savings Plans para reducir el costo de Fargate y migrar las bases de datos a Multi-AZ para alta disponibilidad, lo cual incrementaría el costo mensual pero mejoraría la resiliencia del sistema.
+
+\subsubsection{Rendimiento, seguridad, capacidades y formas de despliegue}
+Desde el punto de vista del rendimiento, AWS Fargate permite asignar recursos de CPU y memoria de forma granular por microservicio, lo cual evita que un servicio con alto consumo afecte a los demás, a diferencia de una instancia única compartida. Las tareas se escalan horizontalmente mediante servicios de ECS con Auto Scaling basado en métricas de CloudWatch, como CPU y memoria, lo cual es adecuado para patrones de tráfico variables con picos durante campañas de acopio y registro de labores. El Application Load Balancer distribuye las solicitudes entre las tareas saludables y termina TLS, descargando la carga de cifrado de los contenedores y mejorando los tiempos de respuesta para el frontend y la aplicación móvil. Amplify Hosting entrega el frontend mediante su red de distribución de contenido integrada, reduciendo la latencia para usuarios finales.
+
+En materia de seguridad, la arquitectura se basa en el modelo de responsabilidad compartida de AWS. AWS gestiona la seguridad de la infraestructura subyacente de Fargate y RDS, mientras que el cliente es responsable de configurar correctamente los roles de IAM de ejecución y de tarea, los security groups de los contenedores y las bases de datos, los secretos en Secrets Manager y las políticas de acceso a S3. El uso de AWS Certificate Manager para certificados SSL públicos en el ALB, la integración opcional con AWS WAF para protección contra inyección SQL y cross-site scripting, y el control de acceso basado en roles por microservicio reducen la superficie de ataque. La separación de bases de datos lógicas por servicio y el uso de credenciales individuales cumplen con el principio de privilegio mínimo.
+
+Las capacidades de la plataforma incluyen escalado automático de tareas, alta disponibilidad regional de los servicios administrados, copias de seguridad automáticas de RDS, versionado de objetos en S3 y monitoreo centralizado en CloudWatch. Las formas de despliegue son nativas de la nube: las imágenes de contenedor se almacenan en Amazon ECR y se implementan mediante consola de AWS, CLI, CloudFormation, AWS Copilot o CodePipeline. El frontend se despliega continuamente desde el repositorio en Amplify Hosting.
+
+La migración desde la plataforma actual (Docker Compose local y manifiestos fragmentados de Render) es viable y de bajo riesgo porque los microservicios ya están contenedorizados. Requiere adaptar los Dockerfiles para Fargate, configurar los registros de imágenes en ECR, redefinir las variables de entorno desde Secrets Manager y Parameter Store, y rediseñar el BFF del FrontEnd para que actúe como capa de seguridad entre el navegador y las APIs internas. No se requiere cambiar el lenguaje de programación ni la arquitectura de microservicios, lo cual acelera la transición frente a una reescritura completa.
+
+\subsubsection{Mantenibilidad, operación y migración}
+La mantenibilidad de la arquitectura ECS Fargate es alta en términos de ausencia de gestión de servidores y clústeres EC2: no hay parcheo de sistemas operativos, no hay actualizaciones del plano de control de ECS ni administración de instancias subyacentes. AWS se encarga del escalado, parcheo y disponibilidad de la infraestructura de contenedores. Sin embargo, la complejidad se desplaza hacia la gestión de definiciones de tarea, imágenes de contenedor en ECR, target groups del balanceador y permisos de IAM para cada microservicio. Para mitigar esta complejidad se recomienda usar AWS CloudWatch Logs para consultar errores en los contenedores, AWS X-Ray para rastrear solicitudes entre microservicios, y definir convenciones claras de nombres de tareas, servicios y secretos.
+
+La operatividad diaria se reduce a monitorear el consumo de CPU y memoria de las tareas de Fargate, revisar las métricas del Application Load Balancer, supervisar los costos de ingestión de logs en CloudWatch y garantizar que los backups automáticos de RDS se ejecuten correctamente. Dado que el proyecto carece actualmente de pruebas completas demostradas, se recomienda implementar un pipeline de pruebas automatizadas antes de promover cualquier cambio a producción, y establecer una ventana de mantenimiento mensual para revisar políticas de ciclo de vida de imágenes en ECR, políticas de ciclo de vida de objetos en S3 y rotación de secretos.
+
+\subsubsection{Valoración de costos con supuestos de baja carga (escenario piloto)}
+Este escenario asume una operación piloto temprana del núcleo EUDR con entre quinientos y mil usuarios activos mensuales, entre doscientos mil y quinientos mil peticiones API mensuales, aproximadamente dieciocho gigabytes totales en las bases de datos, entre cincuenta y cien gigabytes en Amazon S3, quinientos correos transaccionales mensuales y cinco builds mensuales en Amplify.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Componente & Servicio & Concepto estimado (baja carga) & Costo mensual estimado \\
+\hline
+Frontend & Amplify Hosting Basic & 5 builds, dentro del allowance & \$0.00 \\
+\hline
+Cómputo backend & AWS Fargate & 5 tareas siempre encendidas (auth, exped, diagnostico, supplier, sender) & \$164.69 \\
+\hline
+Red y balanceo & Application Load Balancer & 2 zonas, LCU bajo & \$24.73 \\
+\hline
+Bases de datos & Amazon RDS PostgreSQL & 4 bases Single-AZ, 22 GB storage total & \$144.15 \\
+\hline
+Almacenamiento objetos & Amazon S3 & 75 GB Standard, PUT/GET, transferencia salida & \$3.00 \\
+\hline
+Secretos & Secrets Manager & 20 secretos y llamadas mínimas & \$8.02 \\
+\hline
+Observabilidad & CloudWatch & 10 GB logs, métricas y alarmas reducidas & \$5.50 \\
+\hline
+Correo transaccional & Amazon SES & 500 emails plan à la carte & \$0.05 \\
+\hline
+\textbf{Total mensual estimado} & & & \textbf{\$350.14} \\
+\hline
+\textbf{Total anual estimado} & & & \textbf{\$4,201.68} \\
+\hline
+\end{tabularx}
+\caption{Valoración de costos mensual - Opción 2 (Escenario Piloto)}
+\label{tab:opcion2-piloto}
+\end{table}
+
+En este escenario de baja carga, la arquitectura ECS Fargate mantiene un piso de costo fijo elevado porque las tareas de contenedor se ejecutan las setecientas treinta horas del mes independientemente del tráfico, además del costo fijo del Application Load Balancer. Aunque las bases de datos usan menos almacenamiento, el costo de las instancias RDS y el ALB se mantiene casi igual al escenario de mayor carga. El costo mensual estimado pasa de aproximadamente 480.03 dólares a unos 350 dólares mensuales, pero sigue siendo significativamente más caro que la opción serverless en este volumen bajo.
+
+Conclusión. La arquitectura basada en contenedores gestionados con Amazon ECS Fargate, Application Load Balancer, Amazon RDS para PostgreSQL, Amazon S3, Secrets Manager, CloudWatch y SES constituye una alternativa sólida y equilibrada para el despliegue del núcleo EUDR de AllpaOrigen en AWS. Ofrece costos mensuales más predecibles que la arquitectura serverless en cargas constantes, rendimiento estable para servicios con conexión prolongada y procesamiento de archivos grandes, y una migración de bajo riesgo desde el entorno Docker Compose existente. Su principal desventaja frente a la opción serverless es el costo fijo mensual más elevado en la etapa inicial, lo cual la hace menos eficiente para un proyecto universitario con tráfico bajo y variable, pero más adecuada si se espera un crecimiento sostenido y se requiere mayor control sobre el rendimiento de cada microservicio.
+
+\subsection{Opción 3: Arquitectura sobre Instancias Amazon EC2 con Auto Scaling}
+
+\subsubsection{Topología de despliegue}
+La tercera arquitectura propuesta para el núcleo EUDR de AllpaOrigen se basa en instancias Amazon EC2 con grupos de Auto Scaling, reproduciendo en la nube un modelo operativo cercano al entorno Docker Compose local actual. El FrontEnd en Astro SSR sigue desplegándose en AWS Amplify Hosting, conectado a su repositorio de código para habilitar el despliegue continuo por push, con certificados SSL públicos gestionados y entrega mediante la red de distribución de contenido integrada de Amplify. La capa de lógica de negocio se ejecuta en instancias EC2 que corren Docker o Docker Compose, con una instancia o un grupo de instancias por microservicio del núcleo: auth-service, exped-service, diagnostico-service, supplier-service y sender-service. Cada instancia ejecuta su contenedor correspondiente y expone sus puertos a través de un Application Load Balancer que reparte el tráfico y termina TLS, con target groups por microservicio y health checks para detectar instancias no saludables. La capa de persistencia relacional se aloja en Amazon RDS para PostgreSQL, con instancias dedicadas por base de datos lógica (auth, exped, diagnostico y supplier) o una instancia con múltiples bases separadas lógicamente y credenciales individuales. Para diagnostico-service se habilita la extensión PostGIS para soportar geometrías y productos espaciales. El almacenamiento de objetos, documentos privados, productos aéreos, GeoTIFF, COG, informes y datos públicos de lotes se migra a Amazon S3, eliminando el riesgo de disco efímero detectado en la plataforma actual. Las credenciales y claves sensibles se protegen en AWS Secrets Manager y la configuración no sensible puede residir en AWS Systems Manager Parameter Store. La observabilidad se centraliza en Amazon CloudWatch mediante el agente de CloudWatch instalado en las instancias EC2, el correo transaccional se envía mediante Amazon SES en sustitución de Resend, y el anchor-worker se ejecuta como una instancia ligera o una tarea programada que se conecta a un nodo de Polygon provisto por un proveedor externo. E-Commerce, Agrobamba y Engram se mantienen como proyectos independientes y no se incluyen en este cálculo del núcleo EUDR.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{diagrama_opcion3.png}
+\caption{Diagrama de despliegue con arquitectura sobre instancias EC2.}
+\label{fig:opcion3}
+\end{figure}
+
+\subsubsection{Decisiones de diseño: tipo de instancia, modelo de compra y justificación de costo}
+En esta arquitectura la decisión de diseño crítica recae en el tipo de instancia EC2 y el modelo de compra, ya que el cliente asume la administración del sistema operativo, el parcheo, la gestión de Docker y el escalado de las instancias. Para el núcleo EUDR se proponen las siguientes instancias en la región us-east-1, basadas en las responsabilidades y el volumen estimado de cada servicio: auth-service ejecuta una instancia t3.medium con dos vCPUs y cuatro gigabytes de memoria; exped-service ejecuta una instancia t3.medium con dos vCPUs y cuatro gigabytes de memoria; diagnostico-service ejecuta una instancia t3.large con dos vCPUs y ocho gigabytes de memoria, dado su uso de PostGIS y el procesamiento de archivos raster; supplier-service ejecuta una instancia t3.small con dos vCPUs y dos gigabytes de memoria; y sender-service ejecuta una instancia t3.micro con dos vCPUs y un gigabyte de memoria. Todas las instancias se mantienen en ejecución las setecientas treinta horas del mes durante la etapa inicial, con grupos de Auto Scaling configurados para aumentar o reducir la cantidad de instancias según métricas de CPU y memoria, aunque en esta fase inicial se mantiene una instancia por servicio para simplificar la operación y controlar costos.
+
+En cuanto al modelo de compra, se selecciona Amazon EC2 On-Demand para la etapa inicial del proyecto, con facturación por segundo y un mínimo de sesenta segundos. Este modelo ofrece la máxima flexibilidad, sin compromisos de permanencia ni pagos por adelantado, lo cual es apropiado para un proyecto académico en fase de validación cuyo patrón de uso aún no es estable. Se descarta el uso de Spot Instances para los servicios críticos del núcleo (auth-service, exped-service, diagnostico-service) porque AWS puede reclamar la capacidad con dos minutos de aviso, lo cual no es aceptable para servicios de autenticación, trazabilidad y diagnóstico que requieren continuidad operativa. Spot Instances sí podrían considerarse para el anchor-worker o para tareas de procesamiento por lotes no críticas, donde la interrupción sea tolerable. Se descarta también Reserved Instances y Savings Plans en esta fase inicial porque exigen un compromiso de uno o tres años, y el proyecto aún no tiene un patrón de uso suficientemente estable para justificar ese compromiso financiero; sin embargo, se recomienda evaluar Savings Plans en una segunda etapa una vez validada la arquitectura y estabilizado el tráfico, pues podrían reducir el costo hasta un setenta y dos por ciento frente a On-Demand.
+
+El Application Load Balancer se despliega en dos zonas de disponibilidad para garantizar alta disponibilidad, con un costo fijo de cero punto cero veintidos cinco dólares por hora (aproximadamente dieciocho con cuarenta y tres centavos mensuales) más cero punto cero cinco dólares por hora por cada dirección IPv4 pública (aproximadamente siete con treinta centavos mensuales para dos zonas). El costo de Unidades de Capacidad de Balanceador de Carga (LCU) se estima bajo en los primeros meses debido al tráfico inicial moderado. Esta inversión se justifica porque el balanceador centraliza la terminación TLS, distribuye el tráfico entre las instancias EC2 y permite enrutar por path hacia cada microservicio, lo cual es esencial en un sistema de microservicios donde el frontend y la aplicación móvil no deben conocer la dirección interna de cada servicio.
+
+La estrategia de modelo de compra para las bases de datos en Amazon RDS se basa en instancias Single-AZ durante la etapa de desarrollo y preproducción, con la intención de migrar a Multi-AZ en producción para alta disponibilidad. Se propone utilizar instancias db.t4g.small para auth y supplier, y db.t4g.medium para exped y diagnostico, con almacenamiento gp3. Este modelo ofrece un equilibrio entre costo y rendimiento para una etapa inicial sin sobreaprovisionar capacidad, aunque asume el riesgo de no tener failover automático hasta que se justifique el costo adicional de Multi-AZ.
+
+\subsubsection{Estrategia de almacenamiento y persistencia adoptada}
+La estrategia de almacenamiento se centra en eliminar el disco efímero de Docker y Render, que representaba un riesgo de pérdida de archivos productivos en la plataforma actual. Toda la persistencia de objetos se centraliza en Amazon S3, con buckets privados para documentos de expedientes, informes y productos aéreos internos, y buckets públicos con distribución mediante CloudFront o el CDN integrado de Amplify para datos públicos de trazabilidad de lotes. Se configuran políticas de ciclo de vida para mover objetos de acceso infrecuente a clases más económicas (S3 Standard-IA o Intelligent-Tiering) y para archivar en Glacier Flexible Retrieval o Deep Archive los backups y registros de auditoría que no requieran recuperación inmediata. El versionado y el bloqueo de acceso público por defecto se activan para prevenir exposición accidental de datos sensibles.
+
+Las bases de datos relacionales auth, exped, diagnostico y supplier se implementan como bases lógicas separadas dentro de Amazon RDS para PostgreSQL, cada una con su propio usuario y credenciales, evitando compartir una única instancia o credencial para todos los servicios. Esta separación cumple con el principio de aislamiento entre microservicios y evita que un compromiso en una base de datos exponga los datos de todos los demás. Para diagnostico-service se habilita PostGIS para soportar geometrías, productos GeoTIFF y COG, y monitoreo aéreo, manteniendo los metadatos espaciales en la base relacional y los archivos binarios más pesados en S3. Las copias de seguridad automáticas de RDS se configuran con retención de hasta treinta y cinco días, y el almacenamiento de backup es gratuito hasta el cien por ciento del almacenamiento provisionado de la base de datos en la región. Aunque la documentación del proyecto advierte que falta probar restauración real de backups, en esta arquitectura se programa una prueba de restauración trimestral en un entorno de preproducción para validar la integridad de los datos antes de considerar el despliegue productivo.
+
+El almacenamiento en bloque para las instancias EC2 se gestiona mediante Amazon Elastic Block Store (EBS). Cada instancia recibe un volumen de arranque gp3 de treinta gigabytes para el sistema operativo, Docker y los contenedores, facturado a cero punto once cinco dólares por GB-mes. Los datos productivos no se almacenan en los volúmenes EBS de las instancias, sino en Amazon S3 y en las bases de datos RDS, de modo que si una instancia falla o se termina, no se pierde información crítica. Se recomienda crear snapshots de los volúmenes EBS periódicamente para recuperación ante fallos del sistema operativo o de Docker, aunque los datos de aplicación residen en S3 y RDS.
+
+Las credenciales y secretos se almacenan en AWS Secrets Manager, nunca en variables de entorno del frontend, en el código fuente ni en repositorios. Las instancias EC2 recuperan sus secretos mediante el SDK de AWS o el agente de Systems Manager, con roles de IAM de instancia que otorgan permisos mínimos para acceder únicamente a los secretos necesarios. La configuración no sensible, como URLs públicas, puntos finales de Firebase y Supabase, y valores de CORS, se aloja en Systems Manager Parameter Store en el nivel estándar, que es gratuito para hasta diez mil parámetros y valores de hasta cuatro kilobytes.
+
+\subsubsection{Estado del empaquetamiento en contenedores y plan de despliegue}
+El proyecto AllpaOrigen ya cuenta con manifiestos Docker y Docker Compose para sus microservicios FastAPI, lo que significa que el backend está parcialmente empaquetado en contenedores en su entorno local. Esta condición facilita la migración a EC2, porque las imágenes existentes pueden ejecutarse directamente en instancias EC2 con Docker o Docker Compose, con ajustes mínimos para las variables de entorno y la conectividad con RDS y S3. Cada microservicio FastAPI se empaqueta en su propia imagen de Docker y se almacena en Amazon ECR, con un registro de imagen por servicio y etiquetas de versión que permiten realizar actualizaciones progresivas. Las instancias EC2 se configuran con un Amazon Machine Image (AMI) de Amazon Linux o Ubuntu, Docker instalado, y los contenedores se ejecutan con los puertos expuestos al Application Load Balancer.
+
+El plan de despliegue se estructura en fases. La fase uno consiste en preparar las instancias EC2 con el sistema operativo elegido, instalar Docker y Docker Compose, configurar los security groups para permitir tráfico entrante solo desde el balanceador de carga y SSH desde direcciones autorizadas, y crear los roles de IAM necesarios para que las instancias puedan acceder a ECR, S3, Secrets Manager y CloudWatch. La fase dos implica subir las imágenes de Docker a Amazon ECR, crear los target groups del Application Load Balancer para cada microservicio, configurar health checks y lanzar las instancias en grupos de Auto Scaling con una instancia por servicio en la etapa inicial. La fase tres despliega las bases de datos en Amazon RDS, ejecuta las migraciones de Prisma en un entorno controlado mediante el script db\_push\_protegido.py sin usar --accept-data-loss, y configura los usuarios con privilegios mínimos por servicio. La fase cuatro despliega el FrontEnd en Astro en Amplify Hosting conectado al repositorio, con build automático por rama y variables de entorno configuradas en consola para evitar exponer claves internas al navegador. La fase cinco configura el anchor-worker como una instancia ligera o una tarea programada que se conecta a un nodo de Polygon, establece las reglas de enrutamiento y seguridad en el balanceador, y habilita CloudWatch para logs, métricas y alarmas mediante el agente de CloudWatch instalado en cada instancia. La fase seis valida flujos completos con datos sintéticos, prueba la restauración de backups y ajusta el tamaño de las instancias y las políticas de Auto Scaling según el comportamiento real antes de promover el entorno a producción en Polygon Amoy.
+
+El despliegue de frontend y backend puede orquestarse mediante AWS CodePipeline o GitHub Actions, integrando pruebas unitarias y de integración antes de promover cambios a producción. Como el proyecto carece de .git en el entorno revisado, se recomienda inicializar un repositorio remoto y configurar ramas de protección antes de automatizar el despliegue continuo. La aplicación móvil en Expo no se despliega en EC2 ni en Amplify como binario nativo; se distribuye mediante las tiendas de aplicaciones, aunque su backend consume las APIs expuestas por el balanceador de carga.
+
+\subsubsection{Riesgos identificados y medidas de mitigación}
+El principal riesgo de la arquitectura EC2 es la carga operativa significativamente más alta que en las opciones serverless o Fargate, pues el cliente es responsable del parcheo del sistema operativo, la gestión de Docker, las actualizaciones de seguridad, el escalado manual o mediante políticas de Auto Scaling y la resolución de problemas de nivel de sistema. Para un proyecto universitario con recursos limitados, esta carga operativa puede desviar tiempo y esfuerzo del desarrollo funcional de la aplicación. La mitigación consiste en usar Amazon Systems Manager para parcheo y gestión de configuración, automatizar el despliegue de contenedores con scripts o pipelines simples, y limitar el número de instancias en la etapa inicial para reducir la superficie de operación.
+
+Otro riesgo relevante es el costo fijo de instancias siempre encendidas, incluso en periodos de bajo tráfico, lo cual encarece la operación en una etapa inicial comparado con la arquitectura serverless. Se mitiga dimensionando correctamente las instancias desde el inicio, evitando sobreaprovisionar CPU y memoria, y evaluando la transición a Savings Plans o Reserved Instances una vez estabilizado el uso. Para cargas tolerantes a interrupciones, se puede considerar Spot Instances para el anchor-worker o tareas de procesamiento por lotes, reduciendo hasta un noventa por ciento el costo de cómputo para esos componentes no críticos.
+
+El costo fijo mínimo del Application Load Balancer, de aproximadamente veintitrés con setenta y tres centavos mensuales incluso sin tráfico, es relevante para un entorno de pruebas con presupuesto limitado. Se mitiga considerando la exposición directa de algunos servicios en etapas de desarrollo, reservando el ALB para entornos de preproducción y producción donde se requiere alta disponibilidad y terminación TLS centralizada.
+
+La gestión de parches y actualizaciones de seguridad en las instancias EC2 requiere disciplina operativa. Si no se aplica parcheo regular, las instancias podrían quedar expuestas a vulnerabilidades conocidas. Se mitiga usando Amazon Inspector para evaluar vulnerabilidades, Systems Manager Patch Manager para automatizar parcheo, y security groups restrictivos que limiten el tráfico solo a lo necesario.
+
+La seguridad del anchor-worker y la clave privada del relayer de Polygon representa un riesgo financiero y operativo, pues paga gas en transacciones blockchain. La mitigación consiste en almacenar la clave exclusivamente en Secrets Manager, nunca incluirla en el frontend ni en variables expuestas al navegador, ejecutar el worker en un entorno aislado con roles de IAM mínimos, y establecer límites de gas y alertas de monitoreo para detectar transacciones inesperadas.
+
+El cumplimiento de la normativa EUDR y la trazabilidad blockchain requieren que los contratos en Polygon Amoy se desplieguen y verifiquen oficialmente antes de producción, con validación de vectores cruzados entre Python, TypeScript y Solidity. Se mitiga programando auditorías de los contratos HuellaTrazabilidad, HuellaTrazabilidadV2 y RegistroValidacionFinca, y definiendo una estrategia de migración de tablas M3 heredadas con el script db\_push\_protegido.py sin usar --accept-data-loss.
+
+Finalmente, la falta de pruebas automatizadas completas, el error histórico de astro check en el FrontEnd y la ausencia de un build real de la aplicación móvil son riesgos de calidad que se mitigan ejecutando pruebas de carga, restauraciones de backup y validaciones de CORS por ambiente antes de pasar al entorno productivo, y priorizando la corrección de los errores de Astro y la configuración del despliegue móvil en fases posteriores al despliegue del núcleo backend.
+
+\subsubsection{Valoración de costos estimada (mensual y anual)}
+Con base en los supuestos definidos para el núcleo EUDR (cinco mil usuarios activos mensuales, dos millones de peticiones API, ciento sesenta y cinco gigabytes de bases de datos, quinientos gigabytes de almacenamiento en S3, cinco mil correos transaccionales mensuales y veinte builds mensuales en Amplify), se presenta a continuación el costo mensual estimado en la región us-east-1, en dólares estadounidenses, con precios referenciales sujetos a confirmación en la calculadora de AWS.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Servicio & Tipo de instancia & vCPU & Memoria (GB) & Costo por hora & Costo mensual estimado \\
+\hline
+auth-service & t3.medium & 2 & 4 & \$0.0416 & \$30.37 \\
+\hline
+exped-service & t3.medium & 2 & 4 & \$0.0416 & \$30.37 \\
+\hline
+diagnostico-service & t3.large & 2 & 8 & \$0.0832 & \$60.74 \\
+\hline
+supplier-service & t3.small & 2 & 2 & \$0.0208 & \$15.18 \\
+\hline
+sender-service & t3.micro & 2 & 1 & \$0.0104 & \$7.59 \\
+\hline
+\textbf{Subtotal EC2} & & & & & \textbf{\$144.25} \\
+\hline
+\end{tabularx}
+\caption{Cómputo con Amazon EC2 On-Demand - Opción 3}
+\label{tab:opcion3-ec2}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Componente & Concepto & Costo mensual estimado \\
+\hline
+Volúmenes EBS gp3 & 5 instancias x 30 GB x \$0.115 & \$17.25 \\
+\hline
+Application Load Balancer & 730 horas en 2 zonas de disponibilidad & \$16.43 \\
+\hline
+Direcciones IPv4 públicas & 2 direcciones x \$0.005 x 730 horas & \$7.30 \\
+\hline
+LCU (tráfico bajo inicial) & Estimado bajo consumo & \$1.00 \\
+\hline
+\textbf{Subtotal red y almacenamiento en bloque} & & \textbf{\$41.98} \\
+\hline
+\end{tabularx}
+\caption{Almacenamiento en bloque EBS y servicios de red - Opción 3}
+\label{tab:opcion3-red}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Base de datos & Clase de instancia & Almacenamiento gp3 & Costo mensual estimado \\
+\hline
+auth & db.t4g.small & 5 GB & \$23.94 \\
+\hline
+exped & db.t4g.medium & 50 GB & \$53.20 \\
+\hline
+diagnostico & db.t4g.medium & 100 GB & \$58.95 \\
+\hline
+supplier & db.t4g.small & 10 GB & \$24.51 \\
+\hline
+\textbf{Subtotal RDS} & & & \textbf{\$160.60} \\
+\hline
+\end{tabularx}
+\caption{Bases de datos con Amazon RDS - Opción 3}
+\label{tab:opcion3-rds}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Componente & Servicio & Concepto estimado & Costo mensual \\
+\hline
+Almacenamiento objetos & Amazon S3 & 500 GB Standard, PUT/GET, transferencia salida & \$34.50 \\
+\hline
+Secretos & Secrets Manager & 20 secretos y 2,000 llamadas API & \$8.01 \\
+\hline
+Observabilidad & CloudWatch & 50 GB logs, 200 métricas, 20 alarmas & \$87.00 \\
+\hline
+Correo transaccional & Amazon SES & 5,000 emails plan à la carte & \$0.50 \\
+\hline
+Frontend & Amplify Hosting Basic & Builds, SSR, CDN dentro del allowance & \$0.00 \\
+\hline
+\textbf{Subtotal servicios transversales} & & & \textbf{\$130.01} \\
+\hline
+\textbf{Total mensual estimado} & & & \textbf{\$476.84} \\
+\hline
+\textbf{Total anual estimado} & & & \textbf{\$5,722.08} \\
+\hline
+\end{tabularx}
+\caption{Costo total mensual - Opción 3 (EC2)}
+\label{tab:opcion3-total}
+\end{table}
+
+El costo mensual de aproximadamente cuatrocientos setenta y seis dólares con ochenta y cuatro centavos y el costo anual de unos cinco mil setecientos veintidós dólares con ocho centavos sitúan a esta arquitectura como una alternativa similar en costo a la de ECS Fargate, pero con una carga operativa significativamente mayor. La principal ventaja de EC2 es el control total del entorno y la posibilidad de reducir costos drásticamente mediante instancias Spot para trabajadores no críticos o Savings Plans para cargas estables, aunque esto incrementa la complejidad operativa. Para un proyecto universitario en etapa inicial, esta opción suele ser la menos recomendada para producción por el tiempo de administración que exige frente a Fargate o Amplify, aunque resulta útil como línea base de costo mínimo teórico si se optimiza agresivamente con instancias reservadas y Spot.
+
+\subsubsection{Rendimiento, seguridad, capacidades y formas de despliegue}
+Desde el punto de vista del rendimiento, Amazon EC2 ofrece control total sobre el sistema operativo y la configuración de Docker, lo cual permite ajustar el kernel, los límites de contenedor y los recursos de red según las necesidades específicas de cada microservicio. Los grupos de Auto Scaling pueden ajustar el número de instancias según métricas de CPU, memoria o solicitudes al balanceador, aunque la escala no es tan inmediata como en Lambda ni tan gestionada como en Fargate, pues implica lanzar y configurar instancias completas. El Application Load Balancer distribuye el tráfico entre las instancias saludables y termina TLS, mejorando los tiempos de respuesta para el frontend y la aplicación móvil. Amplify Hosting entrega el frontend mediante su red de distribución de contenido integrada, reduciendo la latencia para usuarios finales.
+
+En materia de seguridad, la arquitectura se basa en el modelo de responsabilidad compartida de AWS. AWS gestiona la seguridad de la infraestructura subyacente (hípervisor, instalaciones físicas), mientras que el cliente es responsable de la seguridad dentro de la instancia: parcheo del sistema operativo, configuración de Docker, roles de IAM de instancia, security groups, secretos en Secrets Manager y políticas de acceso a S3. El uso de AWS Certificate Manager para certificados SSL públicos en el ALB, la integración opcional con AWS WAF para protección contra inyección SQL y cross-site scripting, y el control de acceso basado en roles por microservicio reducen la superficie de ataque. La separación de bases de datos lógicas por servicio y el uso de credenciales individuales cumplen con el principio de privilegio mínimo.
+
+Las capacidades de la plataforma incluyen escalado manual o automático de instancias, alta disponibilidad regional de los servicios administrados, copias de seguridad automáticas de RDS, versionado de objetos en S3 y monitoreo centralizado en CloudWatch mediante el agente instalado en cada instancia. Las formas de despliegue son tradicionales en la nube: las imágenes de contenedor se almacenan en Amazon ECR, se descargan en las instancias EC2 y se ejecutan con Docker o Docker Compose; el frontend se despliega continuamente desde el repositorio en Amplify Hosting. Se pueden usar AWS Systems Manager para ejecutar comandos en las instancias y gestionar parches de forma remota.
+
+La migración desde la plataforma actual (Docker Compose local y manifiestos fragmentados de Render) es directa y de bajo riesgo porque los microservicios ya están contenedorizados. Requiere provisionar instancias EC2, instalar Docker, configurar los registros de imágenes en ECR, redefinir las variables de entorno desde Secrets Manager y Parameter Store, y rediseñar el BFF del FrontEnd para que actúe como capa de seguridad entre el navegador y las APIs internas. No se requiere cambiar el lenguaje de programación ni la arquitectura de microservicios, lo cual acelera la transición, aunque implica una carga operativa mayor para mantener las instancias en funcionamiento.
+
+\subsubsection{Mantenibilidad, operación y migración}
+La mantenibilidad de la arquitectura EC2 es la más baja de las tres opciones evaluadas en términos de operación diaria, porque el cliente debe administrar el sistema operativo, el runtime de contenedores, las actualizaciones de seguridad, el escalado de instancias y la resolución de problemas de nivel de infraestructura. No hay parcheo automático del plano de control como en Fargate, ni ejecución sin servidor como en Lambda. Sin embargo, esta arquitectura ofrece el mayor control y visibilidad sobre el entorno de ejecución, lo cual puede ser ventajoso para depurar problemas específicos de los microservicios FastAPI o para cumplir con requisitos de cumplimiento que exijan control sobre el servidor subyacente.
+
+La operatividad diaria incluye monitorear el uso de CPU y memoria de cada instancia, revisar los logs del agente de CloudWatch, supervisar los costos de ingestión de logs, garantizar que los backups automáticos de RDS se ejecuten correctamente, gestionar los snapshots de EBS y aplicar parches de seguridad de forma regular. Dado que el proyecto carece actualmente de pruebas completas demostradas, se recomienda implementar un pipeline de pruebas automatizadas antes de promover cualquier cambio a producción, y establecer una ventana de mantenimiento mensual para revisar políticas de ciclo de vida de imágenes en ECR, políticas de ciclo de vida de objetos en S3 y rotación de secretos.
+
+\subsubsection{Valoración de costos con supuestos de baja carga (escenario piloto)}
+Este escenario asume una operación piloto temprana del núcleo EUDR con entre quinientos y mil usuarios activos mensuales, entre doscientos mil y quinientos mil peticiones API mensuales, aproximadamente dieciocho gigabytes totales en las bases de datos, entre cincuenta y cien gigabytes en Amazon S3, quinientos correos transaccionales mensuales y cinco builds mensuales en Amplify.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Componente & Servicio & Concepto estimado (baja carga) & Costo mensual estimado \\
+\hline
+Frontend & Amplify Hosting Basic & 5 builds, dentro del allowance & \$0.00 \\
+\hline
+Cómputo & Amazon EC2 On-Demand & 5 instancias pequeñas (t3.micro y t3.small) & \$45.54 \\
+\hline
+Almacenamiento en bloque & Amazon EBS & 5 volúmenes gp3 de 30 GB & \$17.25 \\
+\hline
+Red y balanceo & Application Load Balancer & 2 zonas, LCU bajo & \$24.73 \\
+\hline
+Bases de datos & Amazon RDS PostgreSQL & 4 bases Single-AZ, 22 GB storage total & \$144.15 \\
+\hline
+Almacenamiento objetos & Amazon S3 & 75 GB Standard, PUT/GET, transferencia salida & \$3.00 \\
+\hline
+Secretos & Secrets Manager & 20 secretos y llamadas mínimas & \$8.02 \\
+\hline
+Observabilidad & CloudWatch & 10 GB logs, métricas y alarmas reducidas & \$5.50 \\
+\hline
+Correo transaccional & Amazon SES & 500 emails plan à la carte & \$0.05 \\
+\hline
+\textbf{Total mensual estimado} & & & \textbf{\$248.24} \\
+\hline
+\textbf{Total anual estimado} & & & \textbf{\$2,978.88} \\
+\hline
+\end{tabularx}
+\caption{Valoración de costos mensual - Opción 3 (Escenario Piloto)}
+\label{tab:opcion3-piloto}
+\end{table}
+
+En este escenario de baja carga, la arquitectura EC2 se beneficia de instancias más pequeñas (t3.micro y t3.small) que reducen el costo de cómputo a aproximadamente cuarenta y cinco dólares mensuales. Sin embargo, sigue teniendo el costo fijo del Application Load Balancer y el costo constante de las bases de datos RDS. El costo mensual estimado pasa de aproximadamente 476.84 dólares a unos 248 dólares mensuales, quedando por encima de la opción serverless pero por debajo de Fargate. Su principal desventaja sigue siendo la carga operativa de administrar el sistema operativo, Docker y el parcheo de las instancias.
+
+Conclusión. La arquitectura sobre instancias Amazon EC2 con Auto Scaling, Application Load Balancer, Amazon RDS para PostgreSQL, Amazon S3, Secrets Manager, CloudWatch y SES constituye una alternativa viable pero operativamente exigente para el despliegue del núcleo EUDR de AllpaOrigen en AWS. Ofrece control total del entorno y la posibilidad de costos de cómputo más bajos mediante instancias Spot o Savings Plans, pero con una carga de mantenimiento significativamente mayor que ECS Fargate o la arquitectura serverless. Para un proyecto universitario en etapa inicial con tráfico bajo y variable, esta opción resulta menos eficiente y más costosa en términos de esfuerzo operativo que la arquitectura serverless, aunque puede ser adecuada si el equipo requiere control total sobre el entorno de ejecución o planea usar instancias reservadas a largo plazo para reducir el costo de cómputo.
+
+\subsection{Opción 4: Arquitectura Híbrida (Amplify Hosting, ECS Fargate, Amazon RDS)}
+
+\subsubsection{Topología de despliegue}
+La cuarta arquitectura propuesta para el núcleo EUDR de AllpaOrigen es un modelo híbrido que combina AWS Amplify Hosting para la capa de presentación y el BFF (Backend for Frontend) con Amazon ECS sobre AWS Fargate para los servicios de backend más pesados o con requisitos de estado y conexión prolongada. En este modelo, el portal web en Astro SSR y la landing de Agrobamba\_Web se despliegan en AWS Amplify Hosting, conectados a sus respectivos repositorios de código para habilitar el despliegue continuo por push, con certificados SSL públicos gestionados y entrega mediante la red de distribución de contenido integrada de Amplify. El BFF del FrontEnd, actualmente ubicado en FrontEnd/src/pages/api/, se reimplementa como funciones serverless dentro de Amplify o como funciones AWS Lambda expuestas mediante Amazon API Gateway en modo HTTP API, de modo que el navegador nunca consuma directamente las APIs internas de auth-service, exped-service, diagnostico-service ni supplier-service, y nunca reciba claves de servidor a servidor.
+
+La capa de lógica de negocio se divide en dos subcapas. Por un lado, los servicios más ligeros o con tráfico esporádico, como auth-service, sender-service y, opcionalmente, supplier-service, se implementan como funciones AWS Lambda expuestas mediante API Gateway HTTP, pagando solo por invocaciones y tiempo de ejecución. Por otro lado, los servicios más pesados o con requisitos de estado y conexión prolongada, como exped-service y diagnostico-service, se ejecutan como tareas de contenedor sobre Amazon ECS Fargate, con su propia asignación de CPU y memoria, expuestos mediante un Application Load Balancer que reparte el tráfico y termina TLS. auth-service también puede ejecutarse en Fargate si se prefiere mantener todos los servicios de backend bajo el mismo modelo de contenedores, pero en el modelo híbrido recomendado se evalúa llevarlo a Lambda por su patrón de autenticación y validación de sesiones, que es esporádico y de corta duración.
+
+La capa de persistencia relacional se aloja en Amazon RDS para PostgreSQL o Amazon Aurora Serverless v2, con bases lógicas separadas por servicio (auth, exped, diagnostico y supplier) y credenciales individuales. Para diagnostico-service se habilita PostGIS para soportar geometrías y productos espaciales. El almacenamiento de objetos, documentos privados, productos aéreos, GeoTIFF, COG, informes y datos públicos de lotes se migra a Amazon S3, eliminando el riesgo de disco efímero. Las credenciales y claves sensibles se protegen en AWS Secrets Manager y la configuración no sensible reside en AWS Systems Manager Parameter Store. La observabilidad se centraliza en Amazon CloudWatch, el correo transaccional se envía mediante Amazon SES en sustitución de Resend, y el anchor-worker se ejecuta como una tarea de Fargate programada o un proceso externo aislado. E-Commerce, Agrobamba y Engram se mantienen como proyectos independientes y no se incluyen en este cálculo del núcleo EUDR.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{diagrama_opcion4.png}
+\caption{Diagrama de despliegue con arquitectura híbrida.}
+\label{fig:opcion4}
+\end{figure}
+
+\subsubsection{Decisiones de diseño: servicios, modelos de compra y justificación de costo}
+En la arquitectura híbrida la decisión de diseño es dual: por un lado, se elige AWS Amplify Hosting para el frontend y el BFF, y por otro, se elige Amazon ECS Fargate para el backend pesado y AWS Lambda para los servicios ligeros. Para Amplify Hosting se selecciona el plan Basic, con costo mensual cero, que incluye hasta cinco aplicaciones, dos entornos por aplicación, dos backends, cinco vCPU-horas de compute incluyendo builds, 400 GB-horas de memoria, un millón de solicitudes CDN, 100 GB de transferencia de datos y 100 BCU-horas de compute de backend. Este plan es suficiente para la etapa inicial con veinte builds mensuales estimados, doscientas mil solicitudes SSR mensuales y cincuenta gigabytes de transferencia, sin generar cargos mientras no se supere dicho allowance. Si el tráfico del frontend crece más allá del allowance, se evaluaría migrar al plan Pro a veinte dólares al mes.
+
+Para el BFF y los servicios ligeros (auth-service y sender-service) se usa AWS Lambda bajo demanda, sin concurrencia provista. El nivel gratuito de Lambda incluye un millón de solicitudes y cuatrocientos mil GB-segundos de cómputo al mes, de forma permanente. Con dos millones de solicitudes mensuales totales en el núcleo, y asignando aproximadamente quinientos mil a auth-service y cincuenta mil a sender-service, la mayor parte de las invocaciones queda dentro del allowance gratuito o tiene un costo marginal de cero con veinte centavos por millón de solicitudes adicionales. La duración se dimensiona con funciones de quinientos veinticuatro megabytes de memoria y un tiempo promedio de trescientos milésimas de segundo por solicitud, manteniéndose dentro del allowance de GB-segundos gratuitos. No se habilita concurrencia provista porque las cargas son esporádicas y el proyecto se encuentra en etapa inicial.
+
+Para el backend pesado (exped-service y diagnostico-service, y opcionalmente supplier-service) se usa Amazon ECS Fargate con modelo de compra On-Demand. exped-service recibe un vCPU y dos gigabytes de memoria, diagnostico-service recibe dos vCPUs y ocho gigabytes de memoria, y supplier-service recibe cero punto cinco vCPU y un gigabyte de memoria. Todas las tareas se ejecutan las setecientas treinta horas del mes. Se descarta Fargate Spot para las tareas siempre encendidas del núcleo porque las instancias pueden ser interrumpidas con dos minutos de aviso, lo cual no es aceptable para servicios de trazabilidad y diagnóstico que requieren continuidad operativa. Se descarta Compute Savings Plans en esta fase inicial porque exige un compromiso de gasto por hora durante uno o tres años, y el proyecto aún no tiene un patrón de uso estable que justifique ese compromiso.
+
+El Application Load Balancer se despliega en dos zonas de disponibilidad solo para los servicios en Fargate (exped-service, diagnostico-service y, si corresponde, supplier-service), con un costo fijo de cero punto cero veintidos cinco dólares por hora (aproximadamente dieciocho con cuarenta y tres centavos mensuales) más cero punto cero cinco dólares por hora por cada dirección IPv4 pública (aproximadamente siete con treinta centavos mensuales para dos zonas). Los servicios en Lambda no requieren ALB porque se exponen mediante API Gateway. Esta división permite evitar el costo fijo del ALB para servicios que no lo necesitan, concentrando la inversión en balanceo solo donde es indispensable por la naturaleza de conexión prolongada de los contenedores.
+
+La estrategia de bases de datos se basa en Amazon RDS para PostgreSQL con instancias Single-AZ durante la etapa inicial, con la intención de migrar a Multi-AZ en producción. Se propone db.t4g.small para auth y supplier, y db.t4g.medium para exped y diagnostico, con almacenamiento gp3. Alternativamente, se podría evaluar Aurora Serverless v2 para las bases con tráfico variable, pero en este modelo híbrido se mantiene RDS por su compatibilidad directa con contenedores Fargate y su comportamiento predecible para servicios siempre encendidos.
+
+\subsubsection{Estrategia de almacenamiento y persistencia adoptada}
+La estrategia de almacenamiento se basa en la separación estricta entre datos relacionales, objetos y secretos, eliminando el riesgo de disco efímero identificado en la documentación del proyecto al usar Render o Docker Compose local. Las bases de datos relacionales auth, exped, diagnostico y supplier se implementan como bases lógicas separadas dentro de Amazon RDS para PostgreSQL, cada una con su propio usuario y credenciales, evitando compartir una única instancia o credencial para todos los servicios. Para diagnostico-service se habilita PostGIS para soportar geometrías, productos GeoTIFF y COG, y monitoreo aéreo, manteniendo los metadatos espaciales en la base relacional y los archivos binarios más pesados en S3.
+
+El almacenamiento de objetos se centraliza en Amazon S3 con buckets privados para documentos de expedientes, informes y productos aéreos internos, y buckets públicos con distribución mediante CloudFront o el CDN integrado de Amplify para datos públicos de trazabilidad de lotes. Se configuran políticas de ciclo de vida para mover objetos de acceso infrecuente a clases más económicas (S3 Standard-IA o Intelligent-Tiering) y para archivar en Glacier Flexible Retrieval o Deep Archive los backups y registros de auditoría que no requieran recuperación inmediata. El versionado y el bloqueo de acceso público por defecto se activan para prevenir exposición accidental de datos sensibles.
+
+Las credenciales y secretos se almacenan en AWS Secrets Manager, nunca en variables de entorno del frontend, en el código fuente ni en repositorios. Las funciones Lambda y las tareas de Fargate recuperan sus secretos mediante el SDK de AWS con el AWS Parameters and Secrets Lambda extension o cacheando el valor en el entorno de ejecución para reducir llamadas a GetSecretValue y evitar encarecer la factura. La configuración no sensible se aloja en Systems Manager Parameter Store en el nivel estándar, que es gratuito para hasta diez mil parámetros y valores de hasta cuatro kilobytes.
+
+La estrategia de respaldo incluye copias de seguridad automáticas de RDS con retención de hasta treinta y cinco días, almacenamiento de backup gratuito hasta el cien por ciento del almacenamiento provisionado de la base de datos, y snapshots manuales para puntos de restauración específicos. Se programa una prueba de restauración trimestral en un entorno de preproducción para validar la integridad de los datos antes de considerar el despliegue productivo.
+
+\subsubsection{Estado del empaquetamiento en contenedores y plan de despliegue}
+El proyecto AllpaOrigen ya cuenta con manifiestos Docker y Docker Compose para sus microservicios FastAPI, lo que significa que el backend está parcialmente empaquetado en contenedores en su entorno local. Esta condición facilita la migración de los servicios que irán a Fargate (exped-service, diagnostico-service y supplier-service), porque las imágenes existentes pueden reutilizarse con ajustes mínimos para ejecutarse en el entorno gestionado de AWS. Cada microservicio destinado a Fargate se empaqueta en su propia imagen de Docker y se almacena en Amazon ECR, con un registro de imagen por servicio y etiquetas de versión. Los servicios destinados a Lambda (auth-service y sender-service) se empaquetan como funciones Lambda, ya sea como archivos ZIP con dependencias de Python o como imágenes de contenedor de hasta diez gigabytes almacenadas en ECR, reutilizando los Dockerfiles existentes para mantener las dependencias de Prisma, Psycopg, Shapely, NumPy, PyProj, Rasterio, GDAL, HTTPX, Web3 y FastAPI.
+
+El plan de despliegue se estructura en fases. La fase uno consiste en revisar y optimizar los Dockerfiles existentes para los servicios que irán a Fargate, subir las imágenes a Amazon ECR, y reempaquetar auth-service y sender-service como funciones Lambda. La fase dos implica crear el clúster de ECS con proveedor de capacidad Fargate, definir las definiciones de tarea para exped-service, diagnostico-service y supplier-service, crear los servicios de ECS y configurar el Application Load Balancer con target groups solo para estos servicios. La fase tres implica crear las funciones Lambda para auth-service y sender-service, exponerlas mediante API Gateway HTTP con etapas (dev, preprod, prod), y configurar throttling y quotas por etapa. La fase cuatro despliega las bases de datos en Amazon RDS, ejecuta las migraciones de Prisma en un entorno controlado mediante el script db\_push\_protegido.py sin usar --accept-data-loss, y configura los usuarios con privilegios mínimos por servicio. La fase cinco despliega el FrontEnd en Astro en Amplify Hosting conectado al repositorio, con build automático por rama y variables de entorno configuradas en consola para evitar exponer claves internas al navegador. El BFF del FrontEnd se reimplementa como funciones serverless de Amplify o Lambda que actúan como capa de seguridad entre el navegador y las APIs internas. La fase seis configura el anchor-worker como una tarea de Fargate programada mediante EventBridge o un proceso externo aislado, establece las reglas de enrutamiento y seguridad, y habilita CloudWatch para logs, métricas y alarmas. La fase siete valida flujos completos con datos sintéticos, prueba la restauración de backups y ajusta los recursos de vCPU, memoria y memoria de Lambda según el comportamiento real antes de promover el entorno a producción en Polygon Amoy.
+
+El despliegue de frontend y backend puede orquestarse mediante AWS CodePipeline o GitHub Actions, integrando pruebas unitarias y de integración antes de promover cambios a producción. Como el proyecto carece de .git en el entorno revisado, se recomienda inicializar un repositorio remoto y configurar ramas de protección antes de automatizar el despliegue continuo. La aplicación móvil en Expo no se despliega en Fargate ni en Amplify como binario nativo; se distribuye mediante las tiendas de aplicaciones, aunque su backend consume las APIs expuestas por el balanceador de carga o API Gateway.
+
+\subsubsection{Riesgos identificados y medidas de mitigación}
+El principal riesgo de la arquitectura híbrida es la complejidad operativa de gestionar dos modelos de cómputo diferentes (Fargate y Lambda) junto con Amplify Hosting, lo cual aumenta la superficie de configuración y la curva de aprendizaje del equipo. Se mitiga definiendo convenciones claras de nombres, usando infraestructura como código (CloudFormation, AWS SAM o Terraform) para reproducir entornos, y documentando las responsabilidades de cada capa. Otro riesgo es el costo de diagnostico-service si se ejecuta en Fargate con procesamiento de archivos GeoTIFF y COG grandes, ya que el costo por hora de vCPU y memoria puede ser elevado para tareas intensivas y prolongadas. Se mitiga asignando suficientes recursos a la tarea de Fargate, utilizando S3 para almacenar archivos intermedios y finales, y considerando la ejecución de trabajos de procesamiento pesado como tareas Fargate Spot o bajo demanda si toleran interrupciones.
+
+El costo fijo del Application Load Balancer, de aproximadamente veintitrés con setenta y tres centavos mensuales incluso sin tráfico, solo se justifica para los servicios en Fargate. Si exped-service o diagnostico-service tienen tráfico muy bajo, el ALB podría representar una parte desproporcionada del costo. Se mitiga evaluando si estos servicios pueden exponerse mediante API Gateway o directamente con service discovery de ECS en etapas de desarrollo, reservando el ALB para preproducción y producción.
+
+La dependencia de múltiples servicios de AWS (Amplify, API Gateway, Lambda, Fargate, RDS, ALB, S3, Secrets Manager, CloudWatch, SES) aumenta la superficie de facturación y la dificultad de atribuir costos a cada microservicio. Se mitiga usando AWS Cost Explorer con etiquetas de asignación de costos por servicio y por entorno, y revisando la factura mensualmente para detectar anomalías.
+
+La seguridad del anchor-worker y la clave privada del relayer de Polygon representa un riesgo financiero y operativo, pues paga gas en transacciones blockchain. La mitigación consiste en almacenar la clave exclusivamente en Secrets Manager, nunca incluirla en el frontend ni en variables expuestas al navegador, ejecutar el worker en un entorno aislado con roles de IAM mínimos, y establecer límites de gas y alertas de monitoreo para detectar transacciones inesperadas.
+
+El cumplimiento de la normativa EUDR y la trazabilidad blockchain requieren que los contratos en Polygon Amoy se desplieguen y verifiquen oficialmente antes de producción, con validación de vectores cruzados entre Python, TypeScript y Solidity. Se mitiga programando auditorías de los contratos HuellaTrazabilidad, HuellaTrazabilidadV2 y RegistroValidacionFinca, y definiendo una estrategia de migración de tablas M3 heredadas con el script db\_push\_protegido.py sin usar --accept-data-loss.
+
+Finalmente, la falta de pruebas automatizadas completas, el error histórico de astro check en el FrontEnd y la ausencia de un build real de la aplicación móvil son riesgos de calidad que se mitigan ejecutando pruebas de carga, restauraciones de backup y validaciones de CORS por ambiente antes de pasar al entorno productivo, y priorizando la corrección de los errores de Astro y la configuración del despliegue móvil en fases posteriores al despliegue del núcleo backend.
+
+\subsubsection{Valoración de costos estimada (mensual y anual)}
+Con base en los supuestos definidos para el núcleo EUDR (cinco mil usuarios activos mensuales, dos millones de peticiones API, ciento sesenta y cinco gigabytes de bases de datos, quinientos gigabytes de almacenamiento en S3, cinco mil correos transaccionales mensuales y veinte builds mensuales en Amplify), se presenta a continuación el costo mensual estimado en la región us-east-1, en dólares estadounidenses, con precios referenciales sujetos a confirmación en la calculadora de AWS.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Componente & Servicio & Concepto estimado & Costo mensual \\
+\hline
+Frontend Astro SSR & Amplify Hosting Basic & Builds, SSR, CDN, transferencia dentro del allowance & \$0.00 \\
+\hline
+BFF del FrontEnd & Amplify functions o Lambda & 20,000 solicitudes mensuales, dentro del free tier & \$0.00 \\
+\hline
+\textbf{Subtotal frontend y BFF} & & & \textbf{\$0.00} \\
+\hline
+API Gateway HTTP & 2 millones de solicitudes totales, parte en Lambda & \$1.00 por millón adicional & \$2.00 \\
+\hline
+AWS Lambda & auth-service y sender-service, dentro del free tier mayormente & \$0.20 por millón adicional & \$0.20 \\
+\hline
+\textbf{Subtotal API y Lambda} & & & \textbf{\$2.20} \\
+\hline
+exped-service & Fargate: 1 vCPU, 2 GB & & \$36.04 \\
+\hline
+diagnostico-service & Fargate: 2 vCPU, 8 GB & & \$85.06 \\
+\hline
+supplier-service & Fargate: 0.5 vCPU, 1 GB & & \$18.02 \\
+\hline
+\textbf{Subtotal Fargate} & & & \textbf{\$139.12} \\
+\hline
+Application Load Balancer & 730 horas en 2 zonas de disponibilidad & & \$16.43 \\
+\hline
+Direcciones IPv4 públicas & 2 direcciones x \$0.005 x 730 horas & & \$7.30 \\
+\hline
+LCU (tráfico bajo inicial) & Estimado bajo consumo & & \$1.00 \\
+\hline
+\textbf{Subtotal ALB} & & & \textbf{\$24.73} \\
+\hline
+auth & db.t4g.small & 5 GB & \$23.94 \\
+\hline
+exped & db.t4g.medium & 50 GB & \$53.20 \\
+\hline
+diagnostico & db.t4g.medium & 100 GB & \$58.95 \\
+\hline
+supplier & db.t4g.small & 10 GB & \$24.51 \\
+\hline
+\textbf{Subtotal RDS} & & & \textbf{\$160.60} \\
+\hline
+Almacenamiento objetos & Amazon S3 & 500 GB Standard, PUT/GET, transferencia salida & \$34.50 \\
+\hline
+Secretos & Secrets Manager & 20 secretos y 2,000 llamadas API & \$8.01 \\
+\hline
+Observabilidad & CloudWatch & 50 GB logs, 200 métricas, 20 alarmas & \$87.00 \\
+\hline
+Correo transaccional & Amazon SES & 5,000 emails plan à la carte & \$0.50 \\
+\hline
+\textbf{Subtotal servicios transversales} & & & \textbf{\$130.01} \\
+\hline
+\textbf{Total mensual estimado} & & & \textbf{\$456.06} \\
+\hline
+\textbf{Total anual estimado} & & & \textbf{\$5,472.72} \\
+\hline
+\end{tabularx}
+\caption{Costo total mensual - Opción 4 (Híbrida)}
+\label{tab:opcion4-total}
+\end{table}
+
+El costo mensual de aproximadamente cuatrocientos cincuenta y seis dólares con seis centavos y el costo anual de unos cinco mil cuatrocientos setenta y dos dólares con setenta y dos centavos sitúan a esta arquitectura como una alternativa intermedia entre la arquitectura totalmente serverless y la arquitectura basada únicamente en ECS Fargate. Es ligeramente más barata que la opción Fargate completo porque auth-service y sender-service se ejecutan en Lambda bajo demanda, evitando el costo fijo de instancias de contenedor para servicios esporádicos. Sin embargo, sigue siendo más cara que la arquitectura totalmente serverless en la etapa inicial debido al costo fijo de Fargate para exped-service y diagnostico-service y del Application Load Balancer. La ventaja principal es que combina la simplicidad operativa de Amplify para el frontend y el BFF con la robustez y el rendimiento estable de contenedores gestionados para los servicios críticos de estado y conexión prolongada.
+
+\subsubsection{Rendimiento, seguridad, capacidades y formas de despliegue}
+Desde el punto de vista del rendimiento, la arquitectura híbrida permite usar el modelo de cómputo más adecuado para cada tipo de carga. Las funciones Lambda para auth-service y sender-service escalan automáticamente en función del número de solicitudes concurrentes, sin necesidad de aprovisionar capacidad previa, lo cual es adecuado para patrones de tráfico variables y esporádicos. Las tareas de Fargate para exped-service y diagnostico-service ofrecen un rendimiento más estable y predecible para servicios con conexión prolongada, procesamiento de archivos grandes y estado entre peticiones, sin los límites de tiempo de ejecución de Lambda. El Application Load Balancer distribuye el tráfico entre las tareas de Fargate saludables y termina TLS, mientras que API Gateway HTTP expone las funciones Lambda con baja latencia. Amplify Hosting entrega el frontend mediante su red de distribución de contenido integrada, reduciendo la latencia para usuarios finales.
+
+En materia de seguridad, la arquitectura se basa en el modelo de responsabilidad compartida de AWS. AWS gestiona la seguridad de la infraestructura subyacente de Amplify, Lambda y Fargate, mientras que el cliente es responsable de configurar correctamente los roles de IAM, los security groups de los contenedores y las bases de datos, los secretos en Secrets Manager y las políticas de acceso a S3. El uso de AWS Certificate Manager para certificados SSL públicos, la integración opcional con AWS WAF en Amplify o API Gateway, y el control de acceso basado en roles por microservicio reducen la superficie de ataque. La separación de bases de datos lógicas por servicio y el uso de credenciales individuales cumplen con el principio de privilegio mínimo. El BFF actúa como capa de seguridad intermedia, evitando que el navegador exponga claves internas ni llame directamente a APIs de servidor a servidor.
+
+Las capacidades de la plataforma incluyen escalado automático de funciones Lambda y tareas de Fargate, alta disponibilidad regional de los servicios administrados, copias de seguridad automáticas de RDS, versionado de objetos en S3 y monitoreo centralizado en CloudWatch. Las formas de despliegue son nativas de la nube: despliegue continuo conectado a repositorio para Amplify, implementación de funciones Lambda mediante consola, CLI de AWS, CloudFormation, AWS SAM o CodePipeline, e implementación de contenedores mediante Amazon ECS y ECR. El frontend y el BFF se despliegan continuamente desde el repositorio en Amplify Hosting.
+
+La migración desde la plataforma actual (Docker Compose local y manifiestos fragmentados de Render) requiere reempaquetar los microservicios FastAPI destinados a Fargate como imágenes de contenedor en ECR, reempaquetar auth-service y sender-service como funciones Lambda, reconfigurar las variables de entorno en Secrets Manager y Parameter Store, y rediseñar el BFF del FrontEnd para que actúe como capa de seguridad entre el navegador y las APIs internas. Aunque existe un esfuerzo inicial de reingeniería, la migración es viable porque los servicios ya están desacoplados y contenedorizados, y no requiere cambiar el lenguaje de programación ni la arquitectura de microservicios.
+
+\subsubsection{Mantenibilidad, operación y migración}
+La mantenibilidad de la arquitectura híbrida es moderada. Por un lado, elimina la administración de servidores y clústeres EC2 para el frontend y los servicios ligeros, reduciendo la carga operativa comparado con la arquitectura EC2. Por otro lado, introduce la complejidad de gestionar dos modelos de cómputo (Fargate y Lambda) junto con Amplify Hosting, lo cual requiere conocer las particularidades de cada uno: definiciones de tarea y target groups en Fargate, configuración de funciones y eventos en Lambda, y builds y entornos en Amplify. Para mitigar esta complejidad se recomienda usar AWS CloudWatch Logs para consultar errores en contenedores y funciones, AWS X-Ray para rastrear solicitudes entre microservicios, y definir convenciones claras de nombres de funciones, tareas, etapas de API y secretos.
+
+La operatividad diaria se reduce a monitorear el consumo de invocaciones y errores de Lambda, revisar el uso de CPU y memoria de las tareas de Fargate, supervisar las métricas del Application Load Balancer, revisar los costos de ingestión de logs en CloudWatch y garantizar que los backups automáticos de RDS se ejecuten correctamente. Dado que el proyecto carece actualmente de pruebas completas demostradas, se recomienda implementar un pipeline de pruebas automatizadas antes de promover cualquier cambio a producción, y establecer una ventana de mantenimiento mensual para revisar límites de concurrency, políticas de ciclo de vida de imágenes en ECR, políticas de ciclo de vida de objetos en S3 y rotación de secretos.
+
+\subsubsection{Valoración de costos con supuestos de baja carga (escenario piloto)}
+Este escenario asume una operación piloto temprana del núcleo EUDR con entre quinientos y mil usuarios activos mensuales, entre doscientos mil y quinientos mil peticiones API mensuales, aproximadamente dieciocho gigabytes totales en las bases de datos, entre cincuenta y cien gigabytes en Amazon S3, quinientos correos transaccionales mensuales y cinco builds mensuales en Amplify.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|r|}
+\hline
+Componente & Servicio & Concepto estimado (baja carga) & Costo mensual estimado \\
+\hline
+Frontend y BFF & Amplify Hosting Basic + Lambda & 5 builds, 20,000 solicitudes SSR, dentro del allowance & \$0.00 \\
+\hline
+API y servicios ligeros & API Gateway HTTP + AWS Lambda & 350,000 solicitudes, dentro del nivel gratuito & \$0.00 \\
+\hline
+Cómputo backend pesado & AWS Fargate & exped-service, diagnostico-service, supplier-service & \$139.12 \\
+\hline
+Red y balanceo & Application Load Balancer & 2 zonas, solo para servicios Fargate & \$24.73 \\
+\hline
+Bases de datos & Amazon RDS PostgreSQL & 4 bases Single-AZ, 22 GB storage total & \$144.15 \\
+\hline
+Almacenamiento objetos & Amazon S3 & 75 GB Standard, PUT/GET, transferencia salida & \$3.00 \\
+\hline
+Secretos & Secrets Manager & 20 secretos y llamadas mínimas & \$8.02 \\
+\hline
+Observabilidad & CloudWatch & 10 GB logs, métricas y alarmas reducidas & \$5.50 \\
+\hline
+Correo transaccional & Amazon SES & 500 emails plan à la carte & \$0.05 \\
+\hline
+\textbf{Total mensual estimado} & & & \textbf{\$324.57} \\
+\hline
+\textbf{Total anual estimado} & & & \textbf{\$3,894.84} \\
+\hline
+\end{tabularx}
+\caption{Valoración de costos mensual - Opción 4 (Escenario Piloto)}
+\label{tab:opcion4-piloto}
+\end{table}
+
+En este escenario de baja carga, la arquitectura híbrida se beneficia de ejecutar auth-service y sender-service en Lambda dentro del nivel gratuito, evitando el costo fijo de tareas de contenedor para servicios esporádicos. Sin embargo, sigue manteniendo el costo fijo de Fargate para exped-service y diagnostico-service, más el Application Load Balancer y las bases de datos RDS. El costo mensual estimado pasa de aproximadamente 456.06 dólares a unos 325 dólares mensuales, quedando por encima de la opción serverless pero por debajo de Fargate completo.
+
+Conclusión. La arquitectura híbrida basada en AWS Amplify Hosting para el frontend y el BFF, AWS Lambda para servicios ligeros (auth-service y sender-service), Amazon ECS Fargate para el backend pesado (exped-service, diagnostico-service y supplier-service), Amazon RDS para bases de datos, Amazon S3 para almacenamiento de objetos, Secrets Manager para credenciales, CloudWatch para observabilidad y SES para correo transaccional constituye una alternativa equilibrada para el despliegue del núcleo EUDR de AllpaOrigen en AWS. Ofrece costos mensuales moderados, ligeramente inferiores a la opción Fargate completo pero superiores a la opción serverless en la etapa inicial, y combina la simplicidad operativa de Amplify y Lambda con la robustez y el rendimiento estable de contenedores gestionados para servicios críticos. Su principal ventaja es la flexibilidad para asignar el modelo de cómputo más adecuado a cada microservicio según su naturaleza de tráfico, conexión y estado, aunque su complejidad operativa es mayor que la de una arquitectura homogénea.
+
+\section{Análisis de la Arquitectura de Red en Render}
+
+Render sirve para publicar aplicaciones en internet. Conectas tu repositorio de GitHub y Render se encarga de los servidores. En esta parte revisamos cuánto costaría subir AllpaOrigen ahí y qué habría que cuidar. Render llama Static Site a una página que no necesita servidor, Web Service a una app con dirección pública, Private Service a una que solo pueden usar nuestras otras apps y Background Worker a un proceso que trabaja por detrás. Para sacar los números revisamos el código del repositorio y encendimos los servicios para medir cuánta memoria usan. Los precios están en dólares y son los publicados el 28 de diciembre de 2026.
+
+\subsection{Qué usaríamos en Render para cada parte}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|X|}
+\hline
+Componente & Tecnología & Qué usaríamos & Costo mensual & Por qué \\
+\hline
+FrontEnd/ & Astro SSR (Node $\geq$ 22, BFF) & Web Service, 512 MB & \$7 & Tiene código que corre en el servidor (/pages/api/), así que necesita estar encendido. \\
+\hline
+Agrobamba\_Web/ & Vue 3 + Vite & Static Site & \$0 & Es una página fija, sin servidor. Es gratis y no se duerme. \\
+\hline
+E-Commerce/frontend & Astro SSR & Web Service, 512 MB & \$7 & Solo lo contamos en el escenario 3. \\
+\hline
+App\_Mobile/ & Expo / React Native & EAS Build (externo) & No aplica & No va en Render. La app solo se conecta a los backends. \\
+\hline
+\end{tabularx}
+\caption{Frontends y app móvil en Render}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|X|}
+\hline
+Servicio & Tecnología & Qué usaríamos & Costo mensual & Detalle \\
+\hline
+auth-service & FastAPI + Prisma & Web Service, 512 MB & \$7 & Público. Sus rutas internas ya piden una clave. \\
+\hline
+exped-service & FastAPI + Prisma + Web3 & Web Service, 512 MB & \$7 & Público. Sus rutas internas también piden clave. \\
+\hline
+diagnostico-service & FastAPI + Rasterio/GDAL & Web Service, 512 MB + disco de 10 GB & \$9.50 & Público. Guarda en el disco los mapas que toma el dron. \\
+\hline
+supplier-service & FastAPI + Prisma & Web Service, 512 MB & \$7 & Público. \\
+\hline
+sender-service & FastAPI + Resend & Private Service, 512 MB & \$7 & Privado. Envía los correos y nadie entra desde internet. \\
+\hline
+anchor-worker & Python / Web3 & Background Worker, 512 MB & \$7 & Trabaja por detrás: lee datos de exped y firma en blockchain. \\
+\hline
+E-Commerce/backend & FastAPI + Stripe & Web Service, 512 MB & \$7 & Público, opcional. \\
+\hline
+Bases de datos & PostgreSQL + PostGIS & Render Postgres, 1 GB RAM + 5 GB & \$20.50 & Un solo servidor con bases separadas para auth, exped, supplier y diagnostico. \\
+\hline
+Documentos & PDF e imágenes & Cloudinary, plan gratis (externo) & \$0 & Es lo que ya usa el código. Da 25 créditos al mes y cada GB guardado gasta uno. \\
+\hline
+Claves & JWT, API keys, llave de Polygon & Variables de entorno y Secret Files & \$0 & La llave de Polygon se pone solo en anchor-worker. \\
+\hline
+\end{tabularx}
+\caption{Backends, bases de datos y archivos en Render}
+\end{table}
+
+No contamos dos servicios del repositorio. bcregister-service aparece en la configuración de Render, pero ningún otro servicio lo usa, y quitarlo ahorra \$7 al mes. agro-planner-api todavía no está preparado para subirse a Render.
+
+\subsection{Opciones que comparamos}
+
+\begin{itemize}
+\item \textbf{Opción A: Render + Render Postgres + Cloudinary (recomendada).} Las apps, las bases y los mapas del dron quedan en Render. Los documentos siguen en Cloudinary, que el código ya usa. Todo lo de Render tiene un precio fijo al mes.
+\item \textbf{Opción B: Render + Neon + Cloudinary.} Es lo que usa la versión de pruebas. El plan gratis de Neon da 100 horas de cómputo al mes por proyecto, pero anchor-worker revisa la base cada 2 segundos y nunca la deja descansar. Encendida todo el mes, la base más pequeña gasta unas 182 horas de cómputo. En el plan de pago serían unos \$19 más el almacenamiento, casi lo mismo que la base de Render.
+\item \textbf{Opción C: mapas del dron en Cloudflare R2.} Guardar ahí es más barato: \$0.0185 por GB al mes, contra \$0.25 en un disco de Render. Por ahora no se puede usar, porque el código para guardar los mapas fuera del disco todavía no está hecho.
+\end{itemize}
+
+\subsection{Cómo se paga}
+On-Demand, Spot y Reserved son formas de pago de AWS. En Render eliges un tamaño con precio mensual y pagas por el tiempo que lo usas, parecido a On-Demand. No vimos descuentos por pagar el año completo, así que el costo anual es el mensual por 12.
+
+Elegimos 512 MB (\$7) para cada servicio porque lo que medimos entra en ese tamaño. Eso sí, hay que dejar un solo proceso por servicio (WEB\_CONCURRENCY=1), porque el repositorio avisa que exped se queda sin memoria con dos. Esto fue lo que medimos:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+Servicio & Memoria que medimos \\
+\hline
+FrontEnd/ & 113 MB después de 300 visitas \\
+\hline
+sender-service & 119 MB con dos procesos \\
+\hline
+auth-service & 71 MB \\
+\hline
+exped-service & 134 MB (el repositorio anota unos 300 MB con todo encendido) \\
+\hline
+supplier-service & 67 MB \\
+\hline
+diagnostico-service & 93 MB, y 155 MB al revisar un mapa de 48 MB \\
+\hline
+anchor-worker & 69 MB al cargar \\
+\hline
+\end{tabularx}
+\caption{Memoria medida por servicio en Render}
+\end{table}
+
+En auth, exped, supplier, diagnostico y anchor-worker falta sumar el motor que conecta con la base de datos (Prisma), porque no lo pudimos encender en la prueba. La primera semana habría que mirar la memoria en el panel de Render.
+
+\subsection{Cuánto costaría al mes y al año}
+
+\begin{table}
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+Qué se paga & Escenario 1: Académico / MVP & Escenario 2: Producción ligera (recomendado) & Escenario 3: Producción full (+ E-Commerce) \\
+\hline
+Plan de Render & \$0.00 (Hobby) & \$0.00 (Hobby) & \$0.00 (Hobby) \\
+\hline
+Agrobamba\_Web (Static Site) & \$0.00 & \$0.00 & \$0.00 \\
+\hline
+FrontEnd, auth, exped y supplier (Web Services) & \$0.00 (sin supplier) & \$28.00 (4 x \$7) & \$28.00 (4 x \$7) \\
+\hline
+sender-service (Private Service, 512 MB) & No incluido & \$7.00 & \$7.00 \\
+\hline
+anchor-worker (Background Worker, 512 MB) & \$0.00 (corre en una PC) & \$7.00 & \$7.00 \\
+\hline
+diagnostico-service (Web Service, 512 MB) & No incluido & \$7.00 & \$7.00 \\
+\hline
+E-Commerce (frontend, backend y Supabase) & No incluido & No incluido & \$39.00 (2 x \$7 + Supabase Pro \$25) \\
+\hline
+PostgreSQL + PostGIS & \$0.00 (Neon Free) & \$20.50 (1 GB RAM \$19 + 5 GB \$1.50) & \$20.50 (1 GB RAM \$19 + 5 GB \$1.50) \\
+\hline
+Archivos (disco para mapas y Cloudinary gratis) & \$0.00 (solo Cloudinary) & \$2.50 (disco de 10 GB) & \$2.50 (disco de 10 GB) \\
+\hline
+\textbf{TOTAL MENSUAL} & \textbf{\$0.00 / mes} & \textbf{\$72.00 / mes} & \textbf{\$111.00 / mes} \\
+\hline
+\textbf{TOTAL ANUAL} & \textbf{\$0.00 / año} & \textbf{\$864.00 / año} & \textbf{\$1,332.00 / año} \\
+\hline
+\end{tabularx}
+\caption{Comparativa de costos en Render por escenario}
+\end{table}
+
+El plan Hobby es para una sola persona. Si varios del equipo necesitan entrar, o si queremos que la app crezca sola cuando haya más visitas, hace falta el plan Pro. Con ese plan, el escenario 2 sube \$25 y queda en \$97.00 al mes, o \$1,164.00 al año.
+
+Aquí no contamos impuestos, dominio, comisiones de Polygon ni lo que cobren otros servicios externos, como Resend, Pinata o EAS Build. Hobby incluye 5 GB de tráfico al mes y cada GB extra cuesta \$0.15. La página de inicio pesa 1.15 MB, así que 5 GB alcanzan para unas 4,300 visitas nuevas. El disco de 10 GB guarda unos 200 mapas de 50 MB, que es el máximo que acepta el sistema.
+
+El escenario 1 es lo que el repositorio ya tiene configurado para pruebas: FrontEnd, auth y exped en plan gratis, la base en Neon y anchor-worker en una computadora del equipo. No cuesta nada, pero los servicios se duermen después de 15 minutos sin visitas, tardan cerca de un minuto en despertar y comparten 750 horas al mes. Para producción, el repositorio tiene configurados cinco backends de \$7, que suman \$35 al mes. El escenario 2 quita bcregister-service y agrega lo que falta: FrontEnd pagado, diagnostico-service, anchor-worker, el disco y la base.
+
+\subsection{Rendimiento, seguridad y mantenimiento}
+
+\textbf{Rendimiento:}
+\begin{itemize}
+\item diagnostico-service se probó en equipos amd64 y Render trabaja con ese mismo tipo, así que no hace falta cambiar nada por ese lado.
+\item Los servicios pagados, desde \$7, siempre están encendidos.
+\item Si hay más visitas, se pueden agregar copias de un servicio a mano. Para que Render lo haga solo se necesita el plan Pro. diagnostico-service no puede tener copias porque usa un disco.
+\item Render no tiene servidores en Sudamérica. Dejaríamos todo en Oregón (Estados Unidos), que es donde el repositorio ya pone los backends. El archivo del FrontEnd dice Singapur y hay que cambiarlo, porque los servicios solo se comunican en privado si están en la misma región.
+\end{itemize}
+
+\textbf{Seguridad:}
+\begin{itemize}
+\item sender-service hoy está configurado como público. Lo pasaríamos a Private Service, que cuesta lo mismo, para que nadie lo abra desde internet. A las bases de datos también se les puede cerrar el acceso externo.
+\item Las rutas internas ya piden la clave X-Internal-Api-Key. El problema es que, si nadie la configura, auth, exped, supplier y diagnostico usan una de ejemplo que cualquiera puede leer en el código.
+\item Render guarda cifrados los datos de la base. Eso sí, al crearla acepta conexiones desde cualquier lugar si tienen la contraseña correcta, y hay que cambiar esa opción.
+\item Si se daña algo en una base pagada, se puede volver a como estaba hasta 3 días atrás con Hobby o 7 con Pro. La base gratis de Render no tiene copias y se vence a los 30 días.
+\item Todos los planes traen protección contra ataques DDoS, los que intentan tumbar una página con muchas visitas falsas.
+\end{itemize}
+
+\textbf{Mantenimiento: dificultad baja}
+Render cuida los servidores, el HTTPS y las bases de datos. A nosotros nos toca el código, los Dockerfile y las claves. Lo más pesado sería coordinar las actualizaciones de tantos servicios y tener Cloudinary como una cuenta aparte.
+
+\subsection{Cómo se subiría la app}
+El repositorio ya trae archivos de configuración para Render y Dockerfile para los backends, así que no se empezaría de cero. Los pasos serían estos:
+\begin{enumerate}
+\item Conectar el repositorio de GitHub y crear un servicio por cada carpeta. Así, si se cambia una carpeta, solo se actualiza ese servicio.
+\item Juntar en uno solo los render.yaml que ya existen y agregar lo que falta: diagnostico-service, anchor-worker y la base.
+\item Subir los backends con su Dockerfile y Agrobamba\_Web como página estática.
+\item Crear la base en Render, activar PostGIS (la extensión para mapas) y pasar los datos de Neon con pg\_dump y pg\_restore.
+\item Poner el disco de 10 GB en diagnostico-service y las claves de Cloudinary en exped y diagnostico.
+\item Poner las claves, probar todo y recién ahí cambiar el dominio.
+\end{enumerate}
+
+\subsection{Qué podría salir mal}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|X|}
+\hline
+Riesgo & Qué haríamos \\
+\hline
+exped-service o diagnostico-service se quedan sin memoria & Dejar un solo proceso, revisar cuánto usa y subir a 2 GB (\$25 al mes) solo si hace falta. \\
+\hline
+Se pierden archivos, porque un servicio sin disco pagado borra lo guardado en cada actualización & Documentos en Cloudinary y mapas en el disco de diagnostico-service. \\
+\hline
+Alguien entra a las rutas internas desde internet & Poner claves propias en todos los servicios y probar que la de ejemplo no funcione. \\
+\hline
+Se filtra la llave privada de Polygon & Ponerla solo en anchor-worker y tener poco saldo en esa cuenta. \\
+\hline
+Nos cobran de más por el tráfico de imágenes & Mostrar los documentos desde Cloudinary y revisar el consumo cada mes. \\
+\hline
+La base se llena y Render la suspende & Activar la opción que aumenta el espacio sola y revisarla de vez en cuando. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Conclusión sobre Render}
+Si se elige Render, nos quedaríamos con la opción A y el escenario 2: \$72.00 al mes o \$864.00 al año. En Azure, el escenario parecido va de \$86 a \$150 al mes, así que Render sale más barato. También es más fácil de manejar y el repositorio ya está casi listo para usarlo. En contra tiene que los mapas del dron dependen de un disco y que de 512 MB se salta a 2 GB. Además, para trabajar en equipo hay que pagar el plan Pro, y con eso sube a \$97.00, dentro del rango de Azure.
+
+\section{Análisis de la Arquitectura de Red en Azure}
+
+AllpaOrigen es una plataforma de trazabilidad de café estructurada como un monorepo con arquitectura de microservicios. A diferencia de una aplicación web monolítica, el sistema se compone de múltiples frontends (SSR y estáticos), múltiples backends independientes (FastAPI), una aplicación móvil offline-first, un worker privado para blockchain (Polygon), bases de datos independientes (PostgreSQL con PostGIS) y almacenamiento de archivos pesados (documentos y productos GeoTIFF/COG).
+
+Se presenta una investigación donde se evalúa las alternativas de servicios en Microsoft Azure, detallando sus costos mensuales y anuales, rendimiento, seguridad, formas de despliegue, migración desde la infraestructura actual (Render, Neon, Docker Compose) y dificultad de mantenibilidad.
+
+\subsection{Propuesta de Servicios e Instancias en Azure (Frontend y Backend)}
+
+\textbf{Propuestas para los Frontends y Clientes:}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|X|}
+\hline
+Componente & Tecnología & Tipo & Justificación \\
+\hline
+FrontEnd/ & Astro SSR (Node $\geq$ 22, BFF) & Servidor web SSR & Al incluir un BFF en /pages/api/, necesita entorno de ejecución Node.js, por lo que no aplica un hosting puramente estático. \\
+\hline
+Agrobamba\_Web/ & Vue 3 + Vite & Sitio estático & No requiere backend ni base de datos; se distribuye directamente vía CDN con SSL gratuito. \\
+\hline
+E-Commerce/frontend (independiente) & Astro SSR & Servidor web SSR & Proyecto separado del núcleo EUDR; se incluye únicamente en el escenario de despliegue completo. \\
+\hline
+App\_Mobile/ & Expo 56 / React Native & App móvil & No requiere servidor web en Azure; únicamente consume las APIs HTTPS de auth-service y exped-service. \\
+\hline
+\end{tabularx}
+\caption{Propuestas para los Frontends y Clientes en Azure}
+\end{table}
+
+\textbf{Propuestas para los Backends (Microservicios) y Datos:}
+
+\begin{table}
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|X|X|}
+\hline
+Servicio & Tecnología & Puerto local & Propuesta en Azure & Nivel de Exposición \\
+\hline
+auth-service & FastAPI + Prisma + PostgreSQL & 8000 & Azure Container Apps & Público (/api/internal/* restringido a red interna). \\
+\hline
+exped-service & FastAPI + Prisma + Web3 & 8001 & Azure Container Apps & Público (gestión EUDR, fincas, lotes y sincronización). \\
+\hline
+diagnostico-service & FastAPI + PostGIS + Rasterio/GDAL & 8070 & Azure Container Apps (amd64, 0.5–1 vCPU / 1–2 GiB RAM) & Público/Interno (requiere mayor memoria por procesamiento geoespacial). \\
+\hline
+sender-service & FastAPI + Jinja2 + Resend & 8040 & Azure Container Apps & Solo interno (Ingress privado, protegido con X-Internal-Api-Key). \\
+\hline
+supplier-service & FastAPI + Prisma + PostgreSQL & 8060 & Azure Container Apps & Público (marketplace de insumos con BD propia). \\
+\hline
+anchor-worker & Relayer Polygon (Python/Web3) & N/A & Azure Container Apps Job / Worker & Sin Ingress (proceso privado que lee exped y firma transacciones). \\
+\hline
+E-Commerce/backend (independiente) & FastAPI + Stripe + Prisma & N/A & Azure Container Apps & Público (opcional, separado del núcleo EUDR). \\
+\hline
+Bases de datos (auth, exped, diagnostico, supplier) & PostgreSQL (+ PostGIS) & 5433 & Azure DB for PostgreSQL – Flexible Server & Un servidor Burstable con bases lógicas y usuarios separados por servicio. \\
+\hline
+Archivos y evidencias & GeoTIFF, COG, PDFs & N/A & Azure Blob Storage (Tier Hot) & Sustituye al disco local efímero y volúmenes Docker. \\
+\hline
+Imágenes Docker & Docker & N/A & Azure Container Registry (ACR) Basic & Almacenamiento privado de imágenes construidas por CI/CD. \\
+\hline
+Gestión de Secretos & JWT, API Keys, Llaves Polygon & N/A & Azure Key Vault & Almacén seguro de credenciales. \\
+\hline
+\end{tabularx}
+\caption{Propuestas para los Backends (Microservicios) y Datos en Azure}
+\end{table}
+
+\subsection{Comparativa de Alternativas de Plataforma en Azure}
+
+Para desplegar el ecosistema de microservicios se evaluaron tres enfoques:
+
+\begin{enumerate}
+\item \textbf{Opción A - Azure Container Apps + Static Web Apps (Recomendada):} Equilibrio óptimo entre costo, escalabilidad automática y baja carga operativa. Permite escalar a cero en servicios con poco tráfico y mantener aisladas las APIs internas.
+\item \textbf{Opción B - Azure App Service (Linux):} PaaS tradicional que permite agrupar varios microservicios bajo un mismo plan (por ejemplo, Basic B2 ∼\$25.55/mes o Premium v3 P1v3 ∼\$113/mes). Ofrece menos flexibilidad que los contenedores para aislar cargas pesadas como diagnostico-service (GDAL/Rasterio) y anchor-worker.
+\item \textbf{Opción C - Azure Kubernetes Service (AKS):} Orquestación completa para entornos empresariales de alta demanda. Solo el plano de control Standard cuesta \$73/mes (más el costo de las máquinas virtuales/nodos), resultando innecesariamente complejo y costoso para el estado actual del proyecto.
+\end{enumerate}
+
+\subsection{Estimación de Costos Mensuales y Anuales (Región East US)}
+
+Se presentan tres escenarios de presupuesto (USD):
+
+\begin{table}
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+Servicio en Azure & Escenario 1: Académico / MVP (bajo tráfico, escala a 0) & Escenario 2: Producción Ligera (Recomendado — núcleo completo) & Escenario 3: Producción Full (+ E-Commerce independiente) \\
+\hline
+Azure Static Web Apps (Agrobamba\_Web) & \$0.00 (Free) & \$0.00 (Free) & \$9.00 (Standard) \\
+\hline
+Azure Container Apps (Core: FrontEnd SSR, auth, exped, diagnostico, sender, supplier, anchor-worker) & \$0 – \$15 (dentro/cerca de capa gratuita) & \$65 – \$110 (incluye diagnostico 1 GiB y réplicas mínimas) & \$90 – \$145 (incluye E-Commerce FE + BE) \\
+\hline
+Azure Container Registry (ACR) Basic & \$5.00 & \$5.00 & \$5.00 \\
+\hline
+Azure DB for PostgreSQL Flexible Server (con PostGIS) & \$0.00 (Neon/Supabase Free) o \$12.40 (B1ms) & \$12.40 – \$25.00 (B1ms o B2s) & \$25.00 – \$50.00 (BD independiente adicional) \\
+\hline
+Azure Blob Storage (50 – 200 GB en Tier Hot) & \$1.00 – \$2.00 & \$2.00 – \$5.00 & \$5.00 – \$10.00 \\
+\hline
+Azure Key Vault + Monitor (básico) & \$0.00 – \$1.00 & \$2.00 – \$5.00 & \$3.00 – \$8.00 \\
+\hline
+\textbf{TOTAL MENSUAL ESTIMADO} & \textbf{\$6 – \$35 / mes} & \textbf{\$86 – \$150 / mes} & \textbf{\$137 – \$227 / mes} \\
+\hline
+\textbf{TOTAL ANUAL ESTIMADO} & \textbf{\$72 – \$420 / año} & \textbf{\$1,032 – \$1,800 / año} & \textbf{\$1,644 – \$2,724 / año} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Rendimiento, Seguridad, Mantenibilidad}
+
+\textbf{Rendimiento y Capacidades:}
+\begin{itemize}
+\item Soporte nativo amd64: Azure Container Apps ejecuta contenedores basados en Linux amd64, lo cual es crítico debido a que diagnostico-service fue validado en amd64 (no en ARM).
+\item Autoescalado por demanda (KEDA): Permite responder a picos de sincronización desde la app móvil o trabajos asíncronos de monitoreo aéreo sin mantener servidores sobredimensionados 24/7.
+\item Prevención de cold starts: En producción, los servicios críticos (FrontEnd, auth-service, exped-service) pueden configurarse con minReplicas: 1 para mantener respuesta inmediata.
+\end{itemize}
+
+\textbf{Seguridad:}
+\begin{itemize}
+\item Segmentación de red: sender-service y las rutas /api/internal/\* de auth y exped quedan ocultos de internet, accesibles únicamente dentro de la red privada del entorno de Azure.
+\item Gestión segura de llaves Blockchain: La clave privada del relayer se resguarda en Azure Key Vault y se expone exclusivamente al anchor-worker.
+\item Separación lógica de bases de datos: Cada microservicio cuenta con su propia base de datos (auth, exped, diagnostico, supplier) y credenciales independientes con privilegios mínimos.
+\item TLS/HTTPS automático: Certificados SSL gestionados y renovados automáticamente por Azure para todos los endpoints públicos.
+\end{itemize}
+
+\textbf{Dificultad de Mantenibilidad:}
+\begin{itemize}
+\item En Azure Container Apps (Recomendado): Media-Baja. El equipo solo se enfoca en mantener el código, los Dockerfile y las variables de entorno; Microsoft gestiona parches del sistema operativo, balanceadores de carga y disponibilidad.
+\item En AKS (Kubernetes): Alta. Exige conocimientos especializados en redes de clústeres, Helm charts, políticas de red, monitoreo de nodos y actualizaciones de versión.
+\item Principal reto de mantenimiento del proyecto: No proviene de Azure sino del código actual (diagnostico-service con librerías geoespaciales pesadas, falta de pruebas automatizadas en la app móvil, errores históricos en astro check y coordinación de despliegues del relayer).
+\end{itemize}
+
+Para el proyecto, la arquitectura óptima en Microsoft Azure es Azure Container Apps para el núcleo de microservicios (FrontEnd SSR, auth, exped, diagnostico, sender, supplier y anchor-worker), Azure Static Web Apps para la landing estática (Agrobamba\_Web), Azure Database for PostgreSQL – Flexible Server con PostGIS, Azure Blob Storage para archivos pesados y Azure Key Vault para secretos críticos.
+
+\section{Análisis de Otras Plataformas de Servicios en la Nube (Vercel y Supabase)}
+
+AllpaOrigen es una plataforma de trazabilidad de café estructurada como un monorepo con arquitectura de microservicios. A diferencia de una aplicación web monolítica, el sistema se compone de múltiples frontends (SSR y estáticos), múltiples backends independientes (FastAPI), una aplicación móvil offline-first, un worker privado para blockchain (Polygon), bases de datos independientes (PostgreSQL con PostGIS) y almacenamiento de archivos pesados (documentos y productos GeoTIFF/COG).
+
+Vercel y Supabase son plataformas especializadas que facilitan enormemente partes específicas del sistema, aunque ninguna de las dos puede alojar por sí sola todo el proyecto.
+
+Vercel funciona como una vitrina web automática: está pensada para publicar sitios web rápidos que se actualizan solos cada vez que el equipo sube cambios a GitHub, sin necesidad de administrar servidores. Supabase funciona como un archivador inteligente listo para usar: entrega bases de datos PostgreSQL administradas (incluyendo soporte para mapas y coordenadas), además de servicios integrados para inicio de sesión y guardado de archivos (fotos, PDFs y documentos).
+
+Cabe mencionar que, debido a que AllpaOrigen requiere ejecutar procesos internos pesados, como el análisis de imágenes aéreas, la generación de PDFs y el registro continuo en blockchain, lo más recomendable sería utilizar una arquitectura híbrida si se decide implementar estas plataformas. En esta arquitectura, Vercel se encargaría de los sitios web visibles, mientras que Supabase gestionaría las bases de datos, el inicio de sesión de los usuarios y el almacenamiento de documentos. Por su parte, también se contemplaría la participación de AWS o Azure, ya que estas plataformas se encargarían de los backends pesados y los procesos continuos que Vercel y Supabase no pueden ejecutar.
+
+\subsection{Vercel}
+
+Para comenzar con la evaluación de estas plataformas, se analizará en primer lugar Vercel. En este sentido, es importante destacar que su uso resulta adecuado únicamente para la parte visible del proyecto y la ejecución de un microservicio muy ligero, como se muestra en la siguiente tabla:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|X|X|}
+\hline
+Componente & Viabilidad y justificación \\
+\hline
+Landing de Agrobamba & Es ideal, ya que las páginas son estáticas, lo que permite una carga rápida y un consumo mínimo de recursos. \\
+\hline
+Portal web principal & Es compatible, pero requiere ajustes, ya que utiliza renderizado del lado del servidor (SSR) y es necesario adaptar su configuración para Vercel antes del despliegue. \\
+\hline
+Tienda E-Commerce & Es compatible, pero requiere ajustes, ya que, al igual que el portal principal, necesita activar el adaptador compatible con Vercel. \\
+\hline
+Servicio de correos & Su implementación es opcional, debido a que solo realiza el envío de correos mediante un proveedor externo, sin almacenar datos, lo que permite utilizarlo en funciones bajo demanda. \\
+\hline
+\end{tabularx}
+\caption{Viabilidad de componentes en Vercel}
+\end{table}
+
+En cuanto al modelo de cobro, Vercel no ofrece instancias Spot ni Reserved, por lo que no dispone de descuentos por compromisos de uno o tres años ni de instancias económicas interrumpibles. En su lugar, cuenta con dos modalidades. La primera es el plan gratuito (Hobby), que no tiene costo, pero no permite el uso comercial, por lo que no resulta adecuado para tiendas con pagos ni sistemas empresariales. La segunda es el plan profesional (Pro), que establece una cuota mensual fija por cada usuario con permisos para realizar despliegues, mientras que los usuarios que únicamente visualizan o revisan (Viewers) pueden acceder gratuitamente.
+
+Además, la cuota del plan Pro incluye un crédito equivalente para el consumo de recursos y, si se superan los límites incluidos, se aplica un cobro por uso real (On-Demand), considerando el tiempo de procesamiento, la memoria utilizada, las solicitudes y la transferencia de datos. Asimismo, cada nuevo equipo Pro dispone de una red de distribución de contenido con un millón de solicitudes y 1 TB de transferencia mensual incluidos, sin consumir el crédito base.
+
+Como se puede observar en la siguiente tabla, se presenta una estimación de los costos de Vercel, tanto mensuales como anuales:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|X|X|c|c|X|}
+\hline
+Escenario & Qué incluye & Costo Mensual & Costo Anual & Observación \\
+\hline
+Pruebas personales / académicas & Plan Hobby (no comercial) & \$0 & \$0 & Si se supera un límite (100 GB/mes o 1M solicitudes), el sitio se pausa hasta por 30 días. \\
+\hline
+Producción inicial recomendada & Plan Pro (1 cuenta que despliega vía automatización + resto como Viewers gratis) & \$20 & \$240 & Cubre los 3 sitios web en subdominios separados (ej.: app., tienda., info.) compartiendo los \$20 de crédito. \\
+\hline
+Equipo sin despliegue centralizado & Plan Pro (4 integrantes con permiso para publicar) & \$80 & \$960 & Cada desarrollador extra que publica cuesta \$20/mes (aporta otros \$20 de crédito). \\
+\hline
+3 sitios unidos bajo un mismo dominio & Plan Pro (1 asiento) + 1 proyecto extra de Microfrontends & \$270 & \$3,240 & Vercel incluye 2 proyectos en un mismo dominio; el tercero añade \$250/mes. Por eso conviene usar subdominios. \\
+\hline
+Protección avanzada & Plan Pro (1 asiento) + IP fija (\$100) + firewall OWASP (\$200) para los 2 portales principales & \$620 & \$7,440 & Se encarece bastante si se exigen controles estrictos de seguridad y dirección IP dedicada en cada portal. \\
+\hline
+\end{tabularx}
+\caption{Estimación de costos de Vercel}
+\end{table}
+
+Cabe mencionar que los costos estimados consideran un tráfico moderado dentro de las cuotas incluidas. Sin embargo, si el tráfico aumenta considerablemente, se generarían cargos adicionales por el consumo de procesamiento, memoria y solicitudes.
+
+Con respecto al rendimiento, Vercel permite cargar páginas y pantallas rápidamente desde diferentes países gracias a su red global de distribución de contenido (CDN), que almacena copias cerca de los usuarios. En cuanto a las funciones internas, el tiempo máximo de ejecución es de 300 segundos por defecto, ampliable a 800 segundos en el plan Pro o hasta 30 minutos en funciones en fase beta. Aunque estos límites son adecuados para aplicaciones web, no resultan suficientes para procesos pesados y continuos. Además, las tarifas de procesamiento en servidores de Sudamérica (São Paulo) son más elevadas que en Estados Unidos (Virginia del Norte).
+
+En cuanto a la seguridad, Vercel ofrece protección básica contra ataques de denegación de servicio (DDoS), bloqueo de direcciones IP, cifrado automático mediante HTTPS y certificaciones como SOC 2 Type 2 e ISO 27001:2022. Sin embargo, algunas funciones empresariales implican costos adicionales, como las direcciones IP fijas (\$100 mensuales por proyecto), el firewall avanzado OWASP (\$200 mensuales por proyecto) y el inicio de sesión corporativo SSO (\$300 mensuales). Asimismo, las redes completamente privadas (Secure Compute) pueden requerir el plan Enterprise.
+
+Finalmente, respecto al mantenimiento, Vercel requiere una intervención mínima por parte del equipo, ya que la plataforma se encarga automáticamente de actualizar los sistemas operativos, instalar parches de seguridad y gestionar los servidores, evitando que estas tareas deban realizarse manualmente.
+
+Con respecto al despliegue en Vercel, se subiría el código fuente correspondiente a las tres carpetas de los sitios web de Agrobamba, el Portal principal y la Tienda E-Commerce, excluyendo archivos de prueba y contraseñas. Para realizar este proceso desde cero, se seguirían los siguientes pasos:
+
+\begin{enumerate}
+\item Preparación previa. En el Portal principal y la Tienda E-Commerce, desarrollados con Astro, se configuraría el adaptador de salida para garantizar su compatibilidad con Vercel.
+\item Conexión con GitHub. Se crearían tres proyectos independientes dentro de una misma cuenta Pro de Vercel, vinculando cada uno con su carpeta correspondiente en el repositorio de GitHub.
+\item Variables de configuración. Se configurarían las direcciones de los backends alojados en AWS o Azure, junto con las claves públicas necesarias para integrar servicios como Stripe, mapas y autenticación.
+\item Dominios y seguridad. Se asignaría un subdominio diferente a cada sitio web, evitando los costos adicionales asociados con la unificación de todos los sitios en un solo dominio.
+\item Publicación automática. Se configuraría una automatización mediante GitHub Actions para que una única cuenta autorizada realice los despliegues, evitando costos por asientos adicionales. Asimismo, cada actualización generaría una vista previa temporal que permitiría revisar los cambios antes de aprobar su publicación.
+\end{enumerate}
+
+Por su parte, en cuanto a las limitaciones, riesgos y consideraciones de Vercel, estas se presentan de manera resumida en la siguiente tabla:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|X|X|}
+\hline
+Riesgo o limitación & Cómo evitarlo o mitigarlo \\
+\hline
+No aloja los backends ni el proceso blockchain. & Complementar obligatoriamente con AWS o Azure para todos los motores internos. \\
+\hline
+El plan gratuito prohíbe uso comercial y pausa la web sin avisar mucho. & Presupuestar siempre el plan Pro (\$20/mes) si el sistema manejará dinero o clientes reales. \\
+\hline
+El portal principal tendría que hablar con AWS/Azure por internet. & Proteger las rutas internas con claves seguras rotativas y limitar qué puede responder cada backend; si se exige una red 100\% privada sin salir a internet, conviene alojar el portal directamente dentro de AWS o Azure. \\
+\hline
+Límite de tamaño y tiempo al subir fotos o archivos pesados. & Hacer que el navegador suba el archivo directamente al almacén de archivos (Supabase Storage, S3 o Azure Blob) mediante un enlace seguro, sin pasar el archivo por Vercel. \\
+\hline
+\end{tabularx}
+\caption{Limites y riesgos de Vercel}
+\end{table}
+
+Cabe mencionar que Vercel permite la publicación rápida y automática de los tres sitios web, ofrece certificados de seguridad (HTTPS), genera vistas previas de los cambios y escala automáticamente ante aumentos inesperados de visitas. Sin embargo, no proporciona bases de datos propias, almacenamiento definitivo de documentos ni ejecución continua de procesos en segundo plano las 24 horas. Además, el plan Pro no incluye aislamiento completo mediante una red privada.
+
+\subsection{Supabase}
+
+Por otra parte, continuando con la evaluación de las plataformas, se analizará Supabase. En este sentido, es importante destacar que esta plataforma no está diseñada para ejecutar programas de servidor tradicionales, como los backends de AllpaOrigen, sino principalmente para almacenar información y gestionar tareas comunes, como se muestra en la siguiente tabla:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|X|X|}
+\hline
+Componente & Viabilidad y justificación \\
+\hline
+Las 5 bases de datos PostgreSQL (usuarios, expedientes, diagnóstico con mapas PostGIS, proveedores y E-Commerce) & Es ideal, ya que Supabase utiliza PostgreSQL como base de datos e incluye soporte para información geográfica, como mapas y coordenadas, mediante PostGIS. \\
+\hline
+Inicio de sesión de usuarios & Es opcional, ya que permite centralizar el registro de usuarios, la gestión de contraseñas y el acceso mediante Google o billeteras digitales en un solo lugar. \\
+\hline
+Archivos y documentos & Es ideal, ya que el plan Pro incluye hasta 100 GB de almacenamiento y permite generar enlaces privados temporales, evitando depender de múltiples servicios o del almacenamiento local. \\
+\hline
+\end{tabularx}
+\caption{Viabilidad de componentes en Supabase}
+\end{table}
+
+En cuanto al modelo de cobro, al igual que Vercel, Supabase no ofrece instancias Spot ni Reserved, tampoco descuentos por pagos anuales. En su lugar, utiliza un sistema de facturación mensual basado en tres componentes.
+
+El primero corresponde a una cuota fija por organización, que incluye recursos compartidos como 100 000 usuarios activos mensuales, 250 GB de transferencia de datos y 100 GB de almacenamiento de archivos en el plan Pro.
+
+El segundo corresponde a la capacidad de cómputo de cada proyecto, facturada por hora, donde el plan Pro incluye un crédito mensual de \$10, suficiente para cubrir una base de datos pequeña (Micro) con 1 GB de memoria. Sin embargo, cada proyecto adicional genera su propio costo mensual.
+
+Finalmente, el tercer componente comprende los servicios adicionales (add-ons) y los consumos que superan las cuotas incluidas, como el almacenamiento en disco superior a 8 GB por proyecto, las direcciones IPv4 dedicadas y los respaldos avanzados segundo a segundo. Cabe destacar que, aunque el plan Pro incluye un límite de gasto activado por defecto, este no impide los cargos adicionales derivados de nuevos proyectos, mayores capacidades de cómputo o servicios complementarios.
+
+En la siguiente tabla se presenta una estimación de los costos mensuales y anuales de Supabase, considerando que estos pueden variar considerablemente según la cantidad de proyectos creados, cada uno con su propia base de datos:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|X|X|c|c|X|}
+\hline
+Escenario & Configuración de bases de datos & Costo Mensual & Costo Anual & Observación \\
+\hline
+Solo pruebas / demo & Plan Free (máx. 2 proyectos, 500 MB) & \$0 & \$0 & Solo para mostrar prototipos. Se apaga tras 7 días sin uso y no hace respaldos. \\
+\hline
+Más barato (todo junto en 1 proyecto) & Plan Pro + 1 base Small (2 GB RAM) dividida en 5 espacios internos (schemas) & \$30 & \$360 & Ideal para iniciar gastando lo mínimo. Exige organizar las 5 bases dentro de un solo servidor compartido. \\
+\hline
+1 proyecto con más margen para mapas & Plan Pro + 1 base Medium (4 GB RAM) & \$75 & \$900 & Mejor respuesta si las consultas de fincas y mapas (PostGIS) crecen. \\
+\hline
+5 bases totalmente separadas (Micro) & Plan Pro + 5 proyectos Micro (\$25 + \$50 - \$10 crédito) & \$65 & \$780 & Respeta el diseño aislado original sin cambiar código. \\
+\hline
+5 bases separadas + IP fija (IPv4) & Anterior + 5 direcciones IPv4 dedicadas (\$4 c/u) & \$85 & \$1,020 & Necesario si los backends en AWS/Azure se conectan usando solo direcciones IPv4 directas. \\
+\hline
+Con respaldo al segundo (PITR) en 2 bases críticas & 5 proyectos Micro + PITR de 7 días solo en E-Commerce y Expedientes (+\$100 c/u) & \$265 & \$3,180 & Punto intermedio si se exige no perder ni un solo segundo de datos en pagos y trazabilidad. \\
+\hline
+Con respaldo al segundo (PITR) en las 5 bases & 5 proyectos Micro + PITR de 7 días en todos (+\$500) & \$565 & \$6,780 & Demasiado caro: aquí sale más económico usar una sola base administrada en AWS o Azure. \\
+\hline
+Nivel empresarial / cumplimiento formal & Plan Team (\$599 base) + 5 proyectos Micro & \$639 & \$7,668 & Solo si auditorías obligan a contar con certificaciones SOC 2 / ISO 27001 y red privada (AWS PrivateLink). \\
+\hline
+\end{tabularx}
+\caption{Estimación de costos de Supabase}
+\end{table}
+
+Cabe mencionar que cada proyecto incluye 8 GB de almacenamiento en disco, mientras que cada GB adicional tiene un costo de \$0.125 mensuales. Además, cuando el almacenamiento alcanza el 90 \% de su capacidad, el disco se amplía automáticamente y no puede reducirse posteriormente, por lo que es importante supervisar su uso para evitar costos innecesarios.
+
+Con respecto al rendimiento, Supabase ofrece un buen desempeño para aplicaciones web y móviles, ya que incorpora un gestor de conexiones (pooler) que evita la saturación de la base de datos cuando varios backends acceden simultáneamente. Además, dispone de regiones en Virginia del Norte (us-east-1) y São Paulo (sa-east-1), por lo que se recomienda seleccionar la misma región donde se encuentren los servicios de AWS o Azure para reducir la latencia. En cuanto a la capacidad de procesamiento, los tamaños Micro, Small y Medium comparten recursos de CPU con otros clientes, mientras que, a partir del tamaño Large, con un costo de \$110 mensuales y 8 GB de RAM, se dispone de un procesador dedicado.
+
+En cuanto a la seguridad, Supabase proporciona cifrado de datos tanto en tránsito como en reposo, respaldos diarios automáticos con una retención de siete días en el plan Pro y políticas de seguridad a nivel de fila (RLS), que permiten restringir el acceso a información sensible, como cédulas, RUC, coordenadas y compras. Sin embargo, una limitación importante es que el plan Pro no incluye conectividad mediante redes completamente privadas (PrivateLink) ni las certificaciones SOC 2 e ISO 27001, por lo que, según los requisitos de seguridad, sería necesario considerar el plan Team, cuyo costo es de \$599 mensuales.
+
+Finalmente, respecto al mantenimiento, Supabase requiere una intervención mínima, debido a que la plataforma se encarga de actualizar la base de datos y gestionar los respaldos diarios. Asimismo, dispone de un panel de administración visual que facilita la consulta y gestión de tablas, usuarios y archivos, sin necesidad de contar con un administrador dedicado.
+
+Con respecto a la implementación en Supabase, no se subiría el código de los servidores, sino las estructuras de las tablas mediante migraciones SQL o Prisma, la activación de la extensión geográfica PostGIS, la configuración de los espacios de almacenamiento para documentos, evidencias y comprobantes, así como los mecanismos de inicio de sesión. Para realizar este proceso desde cero, se seguirían los siguientes pasos:
+
+\begin{enumerate}
+\item Creación de la organización y selección de la región. Se crearía una cuenta Pro de Supabase y se seleccionaría la misma región geográfica donde se encuentren los servicios de AWS o Azure, como us-east-1 o sa-east-1, con el fin de reducir la latencia.
+\item Creación de los proyectos. Se definiría si utilizar un solo proyecto, como alternativa más económica, o cinco proyectos independientes, para conseguir un mayor aislamiento. En el primer caso, las bases de datos se organizarían en espacios separados dentro de un mismo proyecto, mientras que en el segundo se distribuirían en proyectos individuales.
+\item Activación de PostGIS. Se habilitaría la extensión geográfica PostGIS desde el panel de administración de Supabase, específicamente en la base de datos destinada al diagnóstico y la gestión de fincas.
+\item Ejecución de las migraciones. Se aplicarían las estructuras de las tablas desde el repositorio mediante una conexión directa, procurando conservar los datos existentes. Asimismo, se configurarían los permisos de acceso para que los backends se conecten mediante credenciales seguras, evitando el acceso público no autorizado.
+\item Configuración del almacenamiento. Se crearían contenedores de archivos (buckets) privados para almacenar documentos legales, fotografías y evidencias. Además, se utilizarían enlaces temporales firmados para permitir la carga y descarga segura de archivos grandes.
+\item Conexión con AWS, Azure y Vercel. Finalmente, se configurarían las direcciones de conexión a la base de datos y las claves de servicio mediante variables de entorno en los backends, permitiendo la integración de Supabase con los demás componentes de la arquitectura.
+\end{enumerate}
+
+Por su parte, en cuanto a las limitaciones, riesgos y consideraciones de Supabase, estas se presentan de manera resumida en la siguiente tabla:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|X|X|}
+\hline
+Riesgo o limitación & Cómo evitarlo o mitigarlo \\
+\hline
+El plan gratuito se pausa a los 7 días y no tiene respaldos. & No usarlo en producción; iniciar siempre en el plan Pro (\$25--\$30/mes) si hay datos reales. \\
+\hline
+Multiplicar costos si se crean 5 proyectos separados, sobre todo al activar respaldo al segundo (PITR, \$100/mes por proyecto). & Empezar con 1 sola base bien organizada por espacios internos (schemas), o activar PITR únicamente en las 2 bases críticas (E-Commerce y Expedientes). \\
+\hline
+Exposición accidental de datos sensibles (cédulas, RUC, pagos) si se deja abierta la API automática de Supabase. & Desactivar el acceso público directo a las tablas o activar reglas estrictas de permisos (RLS), obligando a que todo pase por los backends en AWS/Azure. \\
+\hline
+Dependencia si se usan demasiadas funciones propias (Auth/Realtime). & La base PostgreSQL es 100\% estándar y fácil de llevarse a AWS o Azure en el futuro; solo conviene evaluar si se desea depender de su sistema de inicio de sesión. \\
+\hline
+\end{tabularx}
+\caption{Limites y riesgos de Supabase}
+\end{table}
+
+Cabe mencionar que Supabase permite almacenar información estructurada mediante PostgreSQL, con soporte para datos geográficos a través de PostGIS, gestionar usuarios y permisos de acceso, almacenar hasta 100 GB de archivos y fotografías en el plan Pro, generar enlaces privados seguros y realizar respaldos diarios automáticos. Sin embargo, no está orientado a ejecutar los backends desarrollados con FastAPI, procesar imágenes aéreas, generar PDFs ni mantener procesos continuos de blockchain. Además, no ofrece una solución económica de red privada corporativa.
+
+En conjunto, Vercel y Supabase resultan muy útiles si se busca lanzar AllpaOrigen desde cero de forma rápida y con poco trabajo técnico diario, ya que la primera simplifica la publicación y velocidad de los tres sitios web y la segunda resuelve la base de datos PostgreSQL (con soporte para mapas), los accesos de usuario y el guardado de archivos sin necesidad de administrar servidores. Sin embargo, ninguna de las dos puede alojar por sí sola toda la aplicación: los backends pesados, el procesamiento de imágenes aéreas y la tarea continua de blockchain obligan igualmente a contratar AWS o Azure como complemento.
+
+Por eso, conviene usarlas sobre todo en una etapa inicial o piloto, donde una arquitectura híbrida permite ahorrar tiempo y facilitar el mantenimiento. En cambio, cuando el proyecto apunta a una producción formal con datos personales, pagos reales y mayores exigencias de seguridad, es mejor optar por centralizar todo en AWS o Azure: aunque requiere una configuración inicial más compleja, mantiene todos los componentes dentro de una sola red privada, evita sobrecostos en complementos de seguridad o respaldos avanzados multiplicados por cada base de datos, unifica la facturación en un solo proveedor y permite aprovechar descuentos por uso continuo o tareas por lotes a largo plazo.
+
+En definitiva, Vercel y Supabase sí valen la pena como una alternativa ágil para empezar, pero para operar AllpaOrigen de manera completa, segura y rentable al crecer, conviene evaluar la centralización en AWS o Azure como la opción principal.
+
+\section{Conclusión General y Comparativa de Plataformas}
+
+Este documento ha evaluado cuatro arquitecturas de despliegue en AWS para el núcleo EUDR de AllpaOrigen, además de presentar alternativas en Render, Azure, Vercel y Supabase. La tabla comparativa resume los costos mensuales y anuales de cada opción en su escenario principal:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|r|r|X|}
+\hline
+Plataforma / Opción & Costo mensual & Costo anual & Características principales \\
+\hline
+AWS - Opción 1 (Totalmente Serverless) & \$320.81 & \$3,849.72 & Sin costos fijos de servidores, pago por consumo, ideal para tráfico variable y bajo. \\
+\hline
+AWS - Opción 2 (ECS Fargate) & \$480.03 & \$5,760.36 & Costo fijo predecible, rendimiento estable, migración sencilla desde Docker Compose. \\
+\hline
+AWS - Opción 3 (EC2 + Auto Scaling) & \$476.84 & \$5,722.08 & Control total del entorno, carga operativa alta, costo de cómputo reducible con Spot. \\
+\hline
+AWS - Opción 4 (Híbrida Amplify + Lambda + Fargate) & \$456.06 & \$5,472.72 & Flexibilidad por tipo de carga, complejidad operativa moderada. \\
+\hline
+Render (Opción A, Escenario 2) & \$72.00 & \$864.00 & Más barato, fácil manejo, repositorio casi listo, pero con limitaciones de disco y memoria. \\
+\hline
+Azure (Escenario 2) & \$86 – \$150 & \$1,032 – \$1,800 & Equilibrio entre costo y escalabilidad, Container Apps recomendado. \\
+\hline
+Vercel (frontend solo, plan Pro) & \$20.00 & \$240.00 & Hosting de sitios estáticos y SSR, solo frontends; requiere backend en AWS o Azure. \\
+\hline
+Supabase (bases de datos solo, plan Pro) & \$30.00 & \$360.00 & PostgreSQL administrado con PostGIS, auth y storage; requiere backend en AWS o Azure. \\
+\hline
+\end{tabularx}
+\caption{Tabla comparativa de costos por plataforma}
+\end{table}
+
+Para la etapa inicial del proyecto con 5,000 usuarios mensuales y 2 millones de peticiones API, la alternativa más eficiente y barata es la Opción 1 de AWS (arquitectura totalmente serverless), principalmente por la ausencia de costos fijos de servidores siempre encendidos y el uso del allowance gratuito de Amplify, Lambda y API Gateway. Sin embargo, Render ofrece el costo absoluto más bajo (\$72.00 mensuales) si se aceptan sus limitaciones de disco y memoria.
+
+Vercel y Supabase no son plataformas de despliegue completo como AWS, Azure o Render, sino servicios especializados que complementan una arquitectura híbrida: Vercel para frontends y sitios estáticos (\$20.00 mensuales en plan Pro) y Supabase para bases de datos PostgreSQL con PostGIS, autenticación y almacenamiento de archivos (\$30.00 mensuales en plan Pro). Ambas resultan útiles en una etapa inicial o piloto como parte de una arquitectura híbrida donde los backends pesados y el procesamiento continuo residen en AWS o Azure, pero para una producción formal con datos personales y pagos reales se recomienda centralizar todo en una sola plataforma (AWS o Azure) para mantener una red privada unificada y evitar sobrecostos por servicios fragmentados.
+
+\section{Declaración de uso de IA}
+Este documento fue elaborado con el apoyo de herramientas de inteligencia artificial para la redacción, estructuración, análisis de la información técnica y generación de diagramas de despliegue. Las herramientas de IA se utilizaron como apoyo en la redacción de secciones, la síntesis de información sobre precios y características de servicios en la nube, y la creación de representaciones visuales de las arquitecturas propuestas. El contenido ha sido revisado, corregido y validado por los integrantes del grupo para garantizar su corrección técnica, pertinencia académica y coherencia con los objetivos del proyecto. Los datos de costos y supuestos de uso son estimaciones académicas basadas en la documentación pública de cada proveedor y deben confirmarse con las calculadoras oficiales antes de cualquier decisión de despliegue productivo.
+
+\nocite{*}
+
+\printbibliography
+
+\end{document}

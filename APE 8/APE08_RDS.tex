@@ -1,0 +1,408 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\geometry{margin=2.5cm}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{Guía APE N.° 8 — Unidad 02}
+\fancyhead[R]{Isaac Cartuche}
+\fancyfoot[C]{\thepage}
+
+\title{Guía de Actividades Práctico-Experimentales Nro. 008 \\ Unidad 02: Manejo de Recursos en la Nube}
+\author{Isaac Cartuche — FEIRNNR, Carrera de Computación}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Datos Generales}
+
+\begin{tabular}{|l|l|}
+\hline
+Asignatura & Computación en la Nube \\
+\hline
+Ciclo & 6to A \\
+\hline
+Unidad & Fundamentos de la Computación en la Nube \\
+\hline
+Resultado de aprendizaje & R3. Explica las ventajas y desventajas del uso de infraestructura virtualizada, bajo los principios de solidaridad, transparencia, responsabilidad y honestidad. \\
+\hline
+Práctica Nro. & 08 \\
+\hline
+Título de la Práctica & Aprovisionamiento de un servidor de base de datos gestionado con Amazon RDS \\
+\hline
+Nombre del Docente & Cristian Ramiro Narváez Guillén \\
+\hline
+\end{tabular}
+
+\vspace{1cm}
+
+\section{Objetivos de la Práctica}
+
+Objetivo General:
+Aprovisionar un servidor de base de datos gestionado con Amazon RDS, habilitar su respaldo automatizado y conectarlo desde la capa de aplicación alojada en EC2, construyendo sobre la VPC desarrollada en el APE 04.
+
+Objetivos Específicos:
+\begin{itemize}
+\item Crear una instancia de Amazon RDS (MySQL o PostgreSQL) en subredes privadas de la VPC construida en el APE 04.
+\item Configurar el grupo de seguridad para que solo la instancia EC2 pueda alcanzar el puerto de la base de datos.
+\item Habilitar el respaldo automatizado, definir la ventana de mantenimiento, generar una instantánea manual y documentar el procedimiento de restauración.
+\item Probar la conectividad desde la instancia EC2 y dejar evidencia del string de conexión funcionando, sin exponer la contraseña.
+\item Contrastar la persistencia relacional (RDS) frente a la no relacional (Amazon DynamoDB): modelo de datos, consultas, escalado y costo.
+\end{itemize}
+
+\section{Materiales y Reactivos}
+
+Software y Plataformas Cloud:
+\begin{itemize}
+\item Navegador web moderno (Mozilla Firefox, Google Chrome, Microsoft Edge).
+\item Consola de administración de AWS Academy Learner Lab (awsacademy.instructure.com / aws.amazon.com/console).
+\item AWS CLI (opcional, desde AWS CloudShell o terminal local).
+\item Editor de diagramas de arquitectura de red (Draw.io, Lucidchart o AWS Architecture Icons).
+\item Cliente de base de datos (MySQL CLI, psql, DBeaver, MySQL Workbench o similar) instalado en la instancia EC2.
+\end{itemize}
+
+Documentación y Recursos Académicos:
+\begin{itemize}
+\item Entorno Virtual de Aprendizaje de la UNL (EVA Moodle).
+\item Informe técnico del APE 04 (VPC personalizada con subredes públicas y privadas).
+\item AWS Documentation: Amazon RDS User Guide.
+\item Estándar RFC 1918 (\textit{Address Allocation for Private Internets}).
+\end{itemize}
+
+\section{Equipos y herramientas}
+
+Hardware:
+\begin{itemize}
+\item Estación de trabajo o computador portátil con arquitectura x86\_64 o arm64.
+\item Memoria RAM mínima: 4.0 GB (8.0 GB recomendada).
+\item Almacenamiento libre en disco: Mínimo 2.0 GB.
+\item Conexión a Internet cableada o inalámbrica de alta velocidad (mínimo 10 Mbps de bajada y 2 Mbps de subida).
+\end{itemize}
+
+\section{Procedimiento / Metodología}
+
+\subsection{Enfoque Pedagógico PID-2025}
+
+El estudiante asume el rol de un Ingeniero de Arquitectura Cloud. La organización requiere migrar una capa de datos a una base de datos gestionada, aislada en subredes privadas, accesible únicamente desde la capa de aplicación en EC2, con respaldos automatizados y procedimiento de restauración documentado.
+
+\subsection{Tarea 1: Revisión de la VPC del APE 04}
+
+Antes de aprovisionar RDS, verifique los recursos existentes de la VPC construida en el APE 04:
+
+\begin{enumerate}
+\item Ingrese a AWS Academy Learner Lab y presione \textbf{Start Lab}. Cuando el estado indique Status: ready, abra la AWS Management Console.
+\item En la barra de búsqueda, busque y seleccione \textbf{VPC}.
+\item Confirme la existencia de la VPC \textit{Lab VPC} con bloque CIDR 10.0.0.0/16.
+\item Verifique las dos subredes:
+  \begin{itemize}
+  \item \textit{Public Subnet}: 10.0.0.0/24 (subred pública, con asignación automática de IP pública habilitada).
+  \item \textit{Private Subnet}: 10.0.1.0/24 (subred privada, sin ruta al Internet Gateway).
+  \end{itemize}
+\item Verifique la existencia de la instancia EC2 \textit{Web Server} en la subred pública con su grupo de seguridad \textit{Web-SG}.
+\item Tome nota del ID de la VPC, los IDs de las subredes y el ID del grupo de seguridad Web-SG; los necesitará para las tareas siguientes.
+\end{enumerate}
+
+\begin{center}
+\textbf{[ESPACIO PARA IMAGEN: Consola VPC mostrando Lab VPC, subredes pública y privada, e instancia EC2 en estado Running]}
+\end{center}
+
+\subsection{Tarea 2: Creación del Grupo de Seguridad para RDS}
+
+El grupo de seguridad de la base de datos debe aislar el acceso de modo que solo la instancia EC2 pueda alcanzar el puerto de la base de datos:
+
+\begin{enumerate}
+\item En el menú de VPC, diríjase a \textbf{Seguridad $\rightarrow$ Grupos de seguridad}.
+\item Presione \textbf{Crear grupo de seguridad}.
+\item Configure:
+  \begin{itemize}
+  \item \textbf{Nombre:} RDS-SG
+  \item \textbf{Descripción:} Permitir acceso a la base de datos solo desde la instancia EC2
+  \item \textbf{VPC:} Lab VPC
+  \end{itemize}
+\item En \textbf{Reglas de entrada}, agregue:
+  \begin{itemize}
+  \item \textbf{Tipo:} MySQL/Aurora (puerto 3306) o PostgreSQL (puerto 5432), según el motor elegido.
+  \item \textbf{Origen:} Seleccione el grupo de seguridad \textit{Web-SG} (la instancia EC2), no una dirección IP directa.
+  \end{itemize}
+\item En \textbf{Reglas de salida}, mantenga la regla por defecto que permite todo el tráfico saliente.
+\item Haga clic en \textbf{Crear grupo de seguridad}.
+\end{enumerate}
+
+\begin{center}
+\textbf{[ESPACIO PARA IMAGEN: Consola de grupos de seguridad mostrando RDS-SG con regla de entrada restringida a Web-SG]}
+\end{center}
+
+\subsection{Tarea 3: Creación del Subnet Group de RDS}
+
+RDS requiere un grupo de subredes que indique en qué subredes desplegar la instancia:
+
+\begin{enumerate}
+\item En la consola de RDS, diríjase a \textbf{Subnet groups}.
+\item Presione \textbf{Create DB subnet group}.
+\item Configure:
+  \begin{itemize}
+  \item \textbf{Nombre:} rds-subnet-group
+  \item \textbf{VPC:} Lab VPC
+  \item \textbf{Subredes:} Seleccione \textit{Private Subnet} (10.0.1.0/24).
+  \end{itemize}
+\item Haga clic en \textbf{Create}.
+\end{enumerate}
+
+\begin{center}
+\textbf{[ESPACIO PARA IMAGEN: Consola de RDS mostrando el subnet group con la subred privada asignada]}
+\end{center}
+
+\subsection{Tarea 4: Aprovisionamiento de la Instancia RDS}
+
+\begin{enumerate}
+\item En la consola de RDS, presione \textbf{Create database}.
+\item Seleccione \textbf{Standard create}.
+\item Elija el motor de base de datos: \textbf{MySQL} o \textbf{PostgreSQL}.
+\item En \textbf{Templates}, seleccione \textbf{Free tier} (si disponible) o \textbf{Dev/Test}.
+\item Configure \textbf{Settings}:
+  \begin{itemize}
+  \item \textbf{DB instance identifier:} lab-rds-db
+  \item \textbf{Master username:} admin (o el nombre de usuario que elija)
+  \item \textbf{Master password:} \textit{[ENMASCARAR (no incluir en el informe)]}
+  \item \textbf{Confirm password:} \textit{[ENMASCARAR]}
+  \end{itemize}
+\item Configure \textbf{DB instance size}: t2.micro o t3.micro.
+\item Configure \textbf{Storage}: 20 GB, almacenamiento general purpose (gp2/gp3).
+\item Configure \textbf{Connectivity}:
+  \begin{itemize}
+  \item \textbf{VPC:} Lab VPC
+  \item \textbf{Subnet group:} rds-subnet-group
+  \item \textbf{Public access:} No (la instancia debe permanecer privada)
+  \item \textbf{VPC security group:} RDS-SG
+  \item \textbf{Puerto:} 3306 (MySQL) o 5432 (PostgreSQL)
+  \end{itemize}
+\item Configure \textbf{Backup}:
+  \begin{itemize}
+  \item \textbf{Automatic backups:} Habilitado
+  \item \textbf{Backup retention period:} 7 días (o el valor que defina)
+  \item \textbf{Backup window:} Ventana de mantenimiento (ej. 03:00–04:00 UTC)
+  \end{itemize}
+\item Revise la configuración y presione \textbf{Create database}.
+\item Espere a que el estado de la instancia pase a \textit{Available}.
+\end{enumerate}
+
+\begin{center}
+\textbf{[ESPACIO PARA IMAGEN: Consola de RDS mostrando la instancia lab-rds-db en estado Available, sin IP pública]}
+\end{center}
+
+\subsection{Tarea 5: Configuración del Respaldo Automatizado y Ventana de Mantenimiento}
+
+\begin{enumerate}
+\item En la consola de RDS, seleccione la instancia \textit{lab-rds-db}.
+\item Verifique en la pestaña \textbf{Connectivity \& security} que los respaldos automáticos estén habilitados.
+\item Confirme el \textbf{Backup retention period} (días de retención).
+\item Confirme la \textbf{Backup window} y la \textbf{Maintenance window} definidas.
+\item Genere una \textbf{instantánea manual}:
+  \begin{itemize}
+  \item Accione \textbf{Actions $\rightarrow$ Take snapshot}.
+  \item Nombre de la instantánea: \textit{lab-rds-db-snapshot-manual}
+  \item Confirme la creación.
+  \end{itemize}
+\item Verifique que la instantánea aparezca en \textbf{Snapshots} con estado \textit{Available}.
+\end{enumerate}
+
+\begin{center}
+\textbf{[ESPACIO PARA IMAGEN: Consola de RDS mostrando respaldos automáticos habilitados, ventana de mantenimiento y la instantánea manual creada]}
+\end{center}
+
+\subsection{Tarea 6: Documentación del Procedimiento de Restauración}
+
+En el informe debe incluirse el procedimiento paso a paso para restaurar la base de datos desde una instantánea:
+
+\begin{enumerate}
+\item En la consola de RDS, diríjase a \textbf{Snapshots}.
+\item Seleccione la instantánea deseada (automática o manual).
+\item Accione \textbf{Actions $\rightarrow$ Restore snapshot}.
+\item Configure la instancia restaurada:
+  \begin{itemize}
+  \item \textbf{DB instance identifier:} nuevo nombre (ej. lab-rds-db-restaurado)
+  \item \textbf{VPC, subnet group, security group:} mismos valores de la instancia original.
+  \end{itemize}
+\item Presione \textbf{Restore database}.
+\item Espere a que la instancia restaurada esté en estado \textit{Available}.
+\item Actualice el string de conexión en la aplicación para apuntar al nuevo endpoint.
+\end{enumerate}
+
+\begin{center}
+\textbf{[ESPACIO PARA IMAGEN: Consola de RDS mostrando el flujo de restauración desde una instantánea]}
+\end{center}
+
+\subsection{Tarea 7: Prueba de Conectividad desde EC2}
+
+Desde la instancia EC2 en la subred pública, verifique que puede alcanzar la base de datos en la subred privada:
+
+\begin{enumerate}
+\item Conéctese a la instancia EC2 (por EC2 Instance Connect o AWS Systems Manager Session Manager).
+\item Instale el cliente de base de datos correspondiente:
+  \begin{itemize}
+  \item MySQL: \texttt{sudo dnf install -y mysql}
+  \item PostgreSQL: \texttt{sudo dnf install -y postgresql}
+  \end{itemize}
+\item Ejecute la prueba de conectividad usando el endpoint de RDS (obtenido en la consola de RDS, pestaña \textbf{Connectivity \& security}):
+  \begin{itemize}
+  \item MySQL: \texttt{mysql -h <ENDPOINT\_RDS> -P 3306 -u admin -p}
+  \item PostgreSQL: \texttt{psql -h <ENDPOINT\_RDS> -p 5432 -U admin -d postgres}
+  \end{itemize}
+\item Cuando solicite la contraseña, ingrésela (no la escriba en el informe ni en capturas).
+\item Verifique que la conexión se establece correctamente.
+\item Ejecute una consulta simple, por ejemplo \texttt{SELECT 1;} o \texttt{\textbackslash dt} / \texttt{\textbackslash l}, según el motor.
+\end{enumerate}
+
+\begin{center}
+\textbf{[ESPACIO PARA IMAGEN: Terminal de EC2 mostrando la conexión exitosa a RDS, con el string de conexión donde la contraseña aparece enmascarada]}
+\end{center}
+
+El string de conexión probado tiene el formato:
+
+\begin{verbatim}
+mysql -h lab-rds-db.xxxxxxxxxxxx.us-east-1.rds.amazonaws.com -P 3306 -u admin -p
+\end{verbatim}
+
+o para PostgreSQL:
+
+\begin{verbatim}
+psql -h lab-rds-db.xxxxxxxxxxxx.us-east-1.rds.amazonaws.com -p 5432 -U admin -d postgres
+\end{verbatim}
+
+\begin{center}
+\textbf{[ESPACIO PARA IMAGEN: Evidencia del string de conexión funcionando, contraseña enmascarada]}
+\end{center}
+
+\section{Resultados Esperados}
+
+El estudiante debe entregar en el entorno virtual institucional (EVA) un \textbf{Informe Técnico en formato PDF}, el cual debe incluir:
+
+\subsection{Diagrama Técnico de Arquitectura}
+
+Diagrama detallado de la topología desplegada mostrando:
+\begin{itemize}
+\item La VPC (Lab VPC, CIDR 10.0.0.0/16).
+\item Las subredes públicas y privadas (10.0.0.0/24 y 10.0.1.0/24).
+\item La instancia EC2 (Web Server) en la subred pública con su grupo de seguridad Web-SG.
+\item La instancia RDS en la subred privada con su grupo de seguridad RDS-SG.
+\item El flujo de tráfico permitido: EC2 $\rightarrow$ RDS (puerto 3306/5432).
+\end{itemize}
+
+\begin{center}
+\textbf{[ESPACIO PARA IMAGEN: Diagrama técnico de arquitectura de la solución RDS]}
+\end{center}
+
+\subsection{Evidencias Gráficas Verificables}
+
+\begin{itemize}
+\item Captura de la consola VPC mostrando la Lab VPC en estado Available con su bloque CIDR.
+\item Captura de las subredes Public Subnet y Private Subnet asociadas a la VPC.
+\item Captura del grupo de seguridad RDS-SG con regla de entrada restringida a Web-SG.
+\item Captura de la instancia RDS en estado Available, sin IP pública asignada.
+\item Captura de la configuración de respaldo automático (retención y ventana de mantenimiento).
+\item Captura de la instantánea manual creada con estado Available.
+\item Captura de la terminal de EC2 mostrando la conexión exitosa a RDS (string de conexión con contraseña enmascarada).
+\end{itemize}
+
+\begin{center}
+\textbf{[ESPACIO PARA IMAGEN: Evidencias gráficas de la consola de RDS y terminal de EC2]}
+\end{center}
+
+\subsection{Cuadro Comparativo: SQL (RDS) vs NoSQL (DynamoDB)}
+
+\begin{center}
+\textbf{[ESPACIO PARA IMAGEN: Cuadro comparativo SQL / NoSQL]}
+\end{center}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|X|X|X|}
+\hline
+\textbf{Dimensión} & \textbf{Amazon RDS (SQL / Relacional)} & \textbf{Amazon DynamoDB (NoSQL)} \\
+\hline
+Modelo de datos & Tablas con filas y columnas, esquemas predefinidos, relaciones mediante claves foráneas. & Documentos clave-valor, schemaless, datos en formato JSON. \\
+\hline
+Consultas & Lenguaje SQL complejo, JOINs, agregaciones, transacciones ACID. & Consultas por clave primaria y secundarias, sin JOINs, modelo de consulta más limitado. \\
+\hline
+Escalado & Escalado vertical (cambiar tamaño de instancia) y de lectura (réplicas de lectura). Escalado horizontal limitado. & Escalado horizontal automático y casi ilimitado mediante particionamiento. \\
+\hline
+Costo & Pago por hora de instancia, almacenamiento, transferencia de datos y respaldos. Costo predecible pero más alto para cargas variables. & Pago por solicitud (lectura/escritura) y almacenamiento. Más económico para cargas impredecibles y de gran volumen. \\
+\hline
+Respaldo & Respaldos automáticos diarios y instantáneas manuales. Punto de recuperación (PITR). & Respaldos automáticos a petición y restauraciones punto-en-tiempo. \\
+\hline
+\end{tabularx}
+\caption{Cuadro comparativo entre Amazon RDS y Amazon DynamoDB.}
+\label{tab:sql-nosql}
+\end{table}
+
+\subsection{Resolución de Preguntas de Control}
+
+\begin{enumerate}
+\item ¿Por qué la instancia RDS debe ubicarse en subredes privadas y no en subredes públicas?
+\item ¿Cómo garantiza el grupo de seguridad RDS-SG que solo la instancia EC2 acceda a la base de datos?
+\item ¿Qué ventajas ofrece el respaldo automatizado de RDS frente a realizar respaldos manuales en una base de datos autoconsignada en EC2?
+\item Explique el procedimiento de restauración desde una instantánea de RDS y el impacto en el servicio durante la restauración.
+\item Compare el modelo de datos relacional de RDS con el modelo NoSQL de DynamoDB. ¿En qué escenario es preferible cada uno?
+\end{enumerate}
+
+\section{Evaluación}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Dimensión} & \textbf{Descripción} & \textbf{Puntos} \\
+\hline
+D1 & Despliegue y aislamiento de red correctos (VPC, subredes privadas, grupo de seguridad restringido a EC2). & 4.0 pts \\
+\hline
+D2 & Respaldo y restauración documentados (ventana de mantenimiento, instantánea manual, procedimiento de restauración). & 3.0 pts \\
+\hline
+D3 & Comparación SQL/NoSQL fundamentada (modelo de datos, consultas, escalado, costo). & 2.0 pts \\
+\hline
+D4 & Redacción técnica y presentación del informe. & 1.0 pt \\
+\hline
+\multicolumn{2}{|r|}{\textbf{Total}} & \textbf{10.0 pts} \\
+\hline
+\end{tabular}
+\caption{Rúbrica de evaluación.}
+\end{table}
+
+\section{Advertencia de Seguridad}
+
+No incluya contraseñas, llaves de acceso ni credenciales en el informe. Enmascare cualquier dato sensible en las capturas de pantalla (enderezos IP completos, IDs de recursos, nombres de usuario, contraseñas, cadenas de conexión con credenciales embebidas).
+
+\section{Bibliografía}
+
+[1] Amazon Web Services, ``Amazon RDS User Guide,'' Documentación Técnica Oficial de AWS, Seattle, WA, EE. UU., 2025.
+
+[2] Amazon Web Services, ``Amazon DynamoDB Developer Guide,'' Documentación Técnica Oficial de AWS, Seattle, WA, EE. UU., 2025.
+
+[3] Y. Rekhter, B. Moskowitz, D. Karrenberg, G. J. de Groot, y E. Lear, ``Address Allocation for Private Internets,'' Network Working Group, RFC 1918, Febrero 1996.
+
+[4] C. J. Date, \textit{An Introduction to Database Systems}, 8.ª ed. Boston, MA, EE. UU.: Addison-Wesley, 2003.
+
+\section{Elaboración y Aprobación}
+
+\begin{tabular}{|l|l|}
+\hline
+Elaborado por: & Isaac Cartuche, Estudiante \\
+\hline
+Aprobado por: & Cristian R. Narváez Guillén, Docente \\
+\hline
+\end{tabular}
+
+\end{document}

@@ -1,0 +1,1557 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nty/global//global/global/global}
+    \entry{azure_calculator_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0dd55076eae92f632584efce14a3f025}{%
+           family={Azure},
+           familyi={A\bibinitperiod},
+           given={Microsoft},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \strng{bibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorbibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authornamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \field{extraname}{1}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://azure.microsoft.com/es-mx/pricing/calculator/}
+      \field{title}{Calculadora de precios de Azure}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://azure.microsoft.com/es-mx/pricing/calculator/
+      \endverb
+      \verb{url}
+      \verb https://azure.microsoft.com/es-mx/pricing/calculator/
+      \endverb
+    \endentry
+    \entry{azure_app_service_linux_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0dd55076eae92f632584efce14a3f025}{%
+           family={Azure},
+           familyi={A\bibinitperiod},
+           given={Microsoft},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \strng{bibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorbibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authornamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \field{extraname}{2}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://azure.microsoft.com/es-mx/pricing/details/app-service/linux/}
+      \field{title}{Precios de Azure App Service en Linux}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/app-service/linux/
+      \endverb
+      \verb{url}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/app-service/linux/
+      \endverb
+    \endentry
+    \entry{azure_blob_storage_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0dd55076eae92f632584efce14a3f025}{%
+           family={Azure},
+           familyi={A\bibinitperiod},
+           given={Microsoft},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \strng{bibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorbibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authornamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \field{extraname}{3}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://azure.microsoft.com/es-mx/pricing/details/storage/blobs/}
+      \field{title}{Precios de Azure Blob Storage}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/storage/blobs/
+      \endverb
+      \verb{url}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/storage/blobs/
+      \endverb
+    \endentry
+    \entry{azure_container_apps_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0dd55076eae92f632584efce14a3f025}{%
+           family={Azure},
+           familyi={A\bibinitperiod},
+           given={Microsoft},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \strng{bibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorbibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authornamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \field{extraname}{4}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://azure.microsoft.com/es-mx/pricing/details/container-apps/}
+      \field{title}{Precios de Azure Container Apps}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/container-apps/
+      \endverb
+      \verb{url}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/container-apps/
+      \endverb
+    \endentry
+    \entry{azure_container_registry_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0dd55076eae92f632584efce14a3f025}{%
+           family={Azure},
+           familyi={A\bibinitperiod},
+           given={Microsoft},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \strng{bibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorbibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authornamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \field{extraname}{5}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://azure.microsoft.com/es-mx/pricing/details/container-registry/}
+      \field{title}{Precios de Azure Container Registry}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/container-registry/
+      \endverb
+      \verb{url}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/container-registry/
+      \endverb
+    \endentry
+    \entry{azure_postgresql_flexible_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0dd55076eae92f632584efce14a3f025}{%
+           family={Azure},
+           familyi={A\bibinitperiod},
+           given={Microsoft},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \strng{bibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorbibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authornamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \field{extraname}{6}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://azure.microsoft.com/es-mx/pricing/details/postgresql/flexible-server/}
+      \field{title}{Precios de Azure Database for PostgreSQL – Flexible Server}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/postgresql/flexible-server/
+      \endverb
+      \verb{url}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/postgresql/flexible-server/
+      \endverb
+    \endentry
+    \entry{azure_key_vault_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0dd55076eae92f632584efce14a3f025}{%
+           family={Azure},
+           familyi={A\bibinitperiod},
+           given={Microsoft},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \strng{bibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorbibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authornamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \field{extraname}{7}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://azure.microsoft.com/es-mx/pricing/details/key-vault/}
+      \field{title}{Precios de Azure Key Vault}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/key-vault/
+      \endverb
+      \verb{url}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/key-vault/
+      \endverb
+    \endentry
+    \entry{azure_aks_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0dd55076eae92f632584efce14a3f025}{%
+           family={Azure},
+           familyi={A\bibinitperiod},
+           given={Microsoft},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \strng{bibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorbibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authornamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \field{extraname}{8}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://azure.microsoft.com/es-mx/pricing/details/kubernetes-service/}
+      \field{title}{Precios de Azure Kubernetes Service (AKS)}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/kubernetes-service/
+      \endverb
+      \verb{url}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/kubernetes-service/
+      \endverb
+    \endentry
+    \entry{azure_static_web_apps_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=0dd55076eae92f632584efce14a3f025}{%
+           family={Azure},
+           familyi={A\bibinitperiod},
+           given={Microsoft},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{fullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \strng{bibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorbibnamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authornamehash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhash}{0dd55076eae92f632584efce14a3f025}
+      \strng{authorfullhashraw}{0dd55076eae92f632584efce14a3f025}
+      \field{extraname}{9}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://azure.microsoft.com/es-mx/pricing/details/app-service/static/}
+      \field{title}{Precios de Azure Static Web Apps}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/app-service/static/
+      \endverb
+      \verb{url}
+      \verb https://azure.microsoft.com/es-mx/pricing/details/app-service/static/
+      \endverb
+    \endentry
+    \entry{cloudflare_r2_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=3f07179a07b2a7661e37a3fd0e652a07}{%
+           family={Cloudflare},
+           familyi={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{3f07179a07b2a7661e37a3fd0e652a07}
+      \strng{fullhash}{3f07179a07b2a7661e37a3fd0e652a07}
+      \strng{fullhashraw}{3f07179a07b2a7661e37a3fd0e652a07}
+      \strng{bibnamehash}{3f07179a07b2a7661e37a3fd0e652a07}
+      \strng{authorbibnamehash}{3f07179a07b2a7661e37a3fd0e652a07}
+      \strng{authornamehash}{3f07179a07b2a7661e37a3fd0e652a07}
+      \strng{authorfullhash}{3f07179a07b2a7661e37a3fd0e652a07}
+      \strng{authorfullhashraw}{3f07179a07b2a7661e37a3fd0e652a07}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://developers.cloudflare.com/r2/pricing/}
+      \field{title}{R2 Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://developers.cloudflare.com/r2/pricing/
+      \endverb
+      \verb{url}
+      \verb https://developers.cloudflare.com/r2/pricing/
+      \endverb
+    \endentry
+    \entry{cloudinary_pricing_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=2420d93729403f55a9cf8f6d70dbad81}{%
+           family={Cloudinary},
+           familyi={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{2420d93729403f55a9cf8f6d70dbad81}
+      \strng{fullhash}{2420d93729403f55a9cf8f6d70dbad81}
+      \strng{fullhashraw}{2420d93729403f55a9cf8f6d70dbad81}
+      \strng{bibnamehash}{2420d93729403f55a9cf8f6d70dbad81}
+      \strng{authorbibnamehash}{2420d93729403f55a9cf8f6d70dbad81}
+      \strng{authornamehash}{2420d93729403f55a9cf8f6d70dbad81}
+      \strng{authorfullhash}{2420d93729403f55a9cf8f6d70dbad81}
+      \strng{authorfullhashraw}{2420d93729403f55a9cf8f6d70dbad81}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://cloudinary.com/pricing}
+      \field{title}{Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://cloudinary.com/pricing
+      \endverb
+      \verb{url}
+      \verb https://cloudinary.com/pricing
+      \endverb
+    \endentry
+    \entry{supabase_cost_control_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=e1b7e9459bf2ca35643c610f9f31ed0c}{%
+           family={Inc.},
+           familyi={I\bibinitperiod},
+           given={Supabase},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{fullhash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{fullhashraw}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{bibnamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorbibnamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authornamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorfullhash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorfullhashraw}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \field{extraname}{1}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://supabase.com/docs/guides/platform/cost-control}
+      \field{title}{Control your costs}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://supabase.com/docs/guides/platform/cost-control
+      \endverb
+      \verb{url}
+      \verb https://supabase.com/docs/guides/platform/cost-control
+      \endverb
+    \endentry
+    \entry{supabase_backups_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=e1b7e9459bf2ca35643c610f9f31ed0c}{%
+           family={Inc.},
+           familyi={I\bibinitperiod},
+           given={Supabase},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{fullhash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{fullhashraw}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{bibnamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorbibnamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authornamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorfullhash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorfullhashraw}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \field{extraname}{2}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://supabase.com/docs/guides/platform/backups}
+      \field{title}{Database Backups}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://supabase.com/docs/guides/platform/backups
+      \endverb
+      \verb{url}
+      \verb https://supabase.com/docs/guides/platform/backups
+      \endverb
+    \endentry
+    \entry{supabase_postgis_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=e1b7e9459bf2ca35643c610f9f31ed0c}{%
+           family={Inc.},
+           familyi={I\bibinitperiod},
+           given={Supabase},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{fullhash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{fullhashraw}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{bibnamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorbibnamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authornamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorfullhash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorfullhashraw}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \field{extraname}{3}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://supabase.com/docs/guides/database/extensions/postgis}
+      \field{title}{PostGIS: Geo queries}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://supabase.com/docs/guides/database/extensions/postgis
+      \endverb
+      \verb{url}
+      \verb https://supabase.com/docs/guides/database/extensions/postgis
+      \endverb
+    \endentry
+    \entry{supabase_security_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=e1b7e9459bf2ca35643c610f9f31ed0c}{%
+           family={Inc.},
+           familyi={I\bibinitperiod},
+           given={Supabase},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{fullhash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{fullhashraw}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{bibnamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorbibnamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authornamehash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorfullhash}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \strng{authorfullhashraw}{e1b7e9459bf2ca35643c610f9f31ed0c}
+      \field{extraname}{4}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://supabase.com/security}
+      \field{title}{Security at Supabase}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://supabase.com/security
+      \endverb
+      \verb{url}
+      \verb https://supabase.com/security
+      \endverb
+    \endentry
+    \entry{vercel_pricing_docs_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=a3228e7b06434cb80b81a8511f0b3ccc}{%
+           family={Inc.},
+           familyi={I\bibinitperiod},
+           given={Vercel},
+           giveni={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{fullhash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{fullhashraw}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{bibnamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorbibnamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authornamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorfullhash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorfullhashraw}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \field{extraname}{5}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://vercel.com/docs/pricing}
+      \field{title}{Pricing on Vercel}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://vercel.com/docs/pricing
+      \endverb
+      \verb{url}
+      \verb https://vercel.com/docs/pricing
+      \endverb
+    \endentry
+    \entry{vercel_security_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=a3228e7b06434cb80b81a8511f0b3ccc}{%
+           family={Inc.},
+           familyi={I\bibinitperiod},
+           given={Vercel},
+           giveni={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{fullhash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{fullhashraw}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{bibnamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorbibnamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authornamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorfullhash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorfullhashraw}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \field{extraname}{6}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://vercel.com/docs/security/compliance}
+      \field{title}{Security \& Compliance Measures}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://vercel.com/docs/security/compliance
+      \endverb
+      \verb{url}
+      \verb https://vercel.com/docs/security/compliance
+      \endverb
+    \endentry
+    \entry{vercel_terms_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=a3228e7b06434cb80b81a8511f0b3ccc}{%
+           family={Inc.},
+           familyi={I\bibinitperiod},
+           given={Vercel},
+           giveni={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{fullhash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{fullhashraw}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{bibnamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorbibnamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authornamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorfullhash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorfullhashraw}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \field{extraname}{7}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://vercel.com/legal/terms}
+      \field{title}{Terms of Service - Vercel}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://vercel.com/legal/terms
+      \endverb
+      \verb{url}
+      \verb https://vercel.com/legal/terms
+      \endverb
+    \endentry
+    \entry{vercel_functions_limits_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=a3228e7b06434cb80b81a8511f0b3ccc}{%
+           family={Inc.},
+           familyi={I\bibinitperiod},
+           given={Vercel},
+           giveni={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{fullhash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{fullhashraw}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{bibnamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorbibnamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authornamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorfullhash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorfullhashraw}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \field{extraname}{8}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://vercel.com/docs/functions/limitations}
+      \field{title}{Vercel Functions Limits}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://vercel.com/docs/functions/limitations
+      \endverb
+      \verb{url}
+      \verb https://vercel.com/docs/functions/limitations
+      \endverb
+    \endentry
+    \entry{vercel_pricing_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=a3228e7b06434cb80b81a8511f0b3ccc}{%
+           family={Inc.},
+           familyi={I\bibinitperiod},
+           given={Vercel},
+           giveni={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{fullhash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{fullhashraw}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{bibnamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorbibnamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authornamehash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorfullhash}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \strng{authorfullhashraw}{a3228e7b06434cb80b81a8511f0b3ccc}
+      \field{extraname}{9}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://vercel.com/pricing}
+      \field{title}{Vercel Pricing: Hobby, Pro, and Enterprise plans}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://vercel.com/pricing
+      \endverb
+      \verb{url}
+      \verb https://vercel.com/pricing
+      \endverb
+    \endentry
+    \entry{neon_pricing_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=7a5ea03d401ee10e7b9dfe5648d07816}{%
+           family={Neon},
+           familyi={N\bibinitperiod}}}%
+      }
+      \strng{namehash}{7a5ea03d401ee10e7b9dfe5648d07816}
+      \strng{fullhash}{7a5ea03d401ee10e7b9dfe5648d07816}
+      \strng{fullhashraw}{7a5ea03d401ee10e7b9dfe5648d07816}
+      \strng{bibnamehash}{7a5ea03d401ee10e7b9dfe5648d07816}
+      \strng{authorbibnamehash}{7a5ea03d401ee10e7b9dfe5648d07816}
+      \strng{authornamehash}{7a5ea03d401ee10e7b9dfe5648d07816}
+      \strng{authorfullhash}{7a5ea03d401ee10e7b9dfe5648d07816}
+      \strng{authorfullhashraw}{7a5ea03d401ee10e7b9dfe5648d07816}
+      \field{sortinit}{N}
+      \field{sortinithash}{22369a73d5f88983a108b63f07f37084}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://neon.com/pricing}
+      \field{title}{Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://neon.com/pricing
+      \endverb
+      \verb{url}
+      \verb https://neon.com/pricing
+      \endverb
+    \endentry
+    \entry{render_postgres_connect_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{1}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/docs/postgresql-creating-connecting}
+      \field{title}{Create and Connect to Render Postgres}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/docs/postgresql-creating-connecting
+      \endverb
+      \verb{url}
+      \verb https://render.com/docs/postgresql-creating-connecting
+      \endverb
+    \endentry
+    \entry{render_prebuilt_image_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{2}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/docs/deploying-an-image}
+      \field{title}{Deploy a Prebuilt Docker Image}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/docs/deploying-an-image
+      \endverb
+      \verb{url}
+      \verb https://render.com/docs/deploying-an-image
+      \endverb
+    \endentry
+    \entry{render_free_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{3}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/docs/free}
+      \field{title}{Deploy for Free}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/docs/free
+      \endverb
+      \verb{url}
+      \verb https://render.com/docs/free
+      \endverb
+    \endentry
+    \entry{render_docker_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{4}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/docs/docker}
+      \field{title}{Docker on Render}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/docs/docker
+      \endverb
+      \verb{url}
+      \verb https://render.com/docs/docker
+      \endverb
+    \endentry
+    \entry{render_monorepo_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{5}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/docs/monorepo-support}
+      \field{title}{Monorepo Support}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/docs/monorepo-support
+      \endverb
+      \verb{url}
+      \verb https://render.com/docs/monorepo-support
+      \endverb
+    \endentry
+    \entry{render_persistent_disks_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{6}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/docs/disks}
+      \field{title}{Persistent Disks}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/docs/disks
+      \endverb
+      \verb{url}
+      \verb https://render.com/docs/disks
+      \endverb
+    \endentry
+    \entry{render_pricing_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{7}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/pricing}
+      \field{title}{Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/pricing
+      \endverb
+      \verb{url}
+      \verb https://render.com/pricing
+      \endverb
+    \endentry
+    \entry{render_private_network_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{8}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/docs/private-network}
+      \field{title}{Private Network}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/docs/private-network
+      \endverb
+      \verb{url}
+      \verb https://render.com/docs/private-network
+      \endverb
+    \endentry
+    \entry{render_regions_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{9}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/docs/regions}
+      \field{title}{Regions}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/docs/regions
+      \endverb
+      \verb{url}
+      \verb https://render.com/docs/regions
+      \endverb
+    \endentry
+    \entry{render_postgres_backups_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{10}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/docs/postgresql-backups}
+      \field{title}{Render Postgres Recovery and Backups}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/docs/postgresql-backups
+      \endverb
+      \verb{url}
+      \verb https://render.com/docs/postgresql-backups
+      \endverb
+    \endentry
+    \entry{render_scaling_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{11}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/docs/scaling}
+      \field{title}{Scaling}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/docs/scaling
+      \endverb
+      \verb{url}
+      \verb https://render.com/docs/scaling
+      \endverb
+    \endentry
+    \entry{render_postgres_extensions_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=5e520da5341f2fec6d3bbfe7ef357922}{%
+           family={Render},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{fullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{bibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorbibnamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authornamehash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhash}{5e520da5341f2fec6d3bbfe7ef357922}
+      \strng{authorfullhashraw}{5e520da5341f2fec6d3bbfe7ef357922}
+      \field{extraname}{12}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://render.com/docs/postgresql-extensions}
+      \field{title}{Supported Postgres Extensions}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://render.com/docs/postgresql-extensions
+      \endverb
+      \verb{url}
+      \verb https://render.com/docs/postgresql-extensions
+      \endverb
+    \endentry
+    \entry{aws_api_gateway_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{1}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/api-gateway/pricing/}
+      \field{title}{Amazon API Gateway Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/api-gateway/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/api-gateway/pricing/
+      \endverb
+    \endentry
+    \entry{aws_aurora_serverless_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{2}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/rds/aurora/serverless-pricing/}
+      \field{title}{Amazon Aurora Serverless v2 Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/rds/aurora/serverless-pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/rds/aurora/serverless-pricing/
+      \endverb
+    \endentry
+    \entry{aws_cloudfront_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{3}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/}
+      \field{title}{Amazon CloudFront Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/
+      \endverb
+    \endentry
+    \entry{aws_cloudwatch_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{4}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/cloudwatch/pricing/}
+      \field{title}{Amazon CloudWatch Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/cloudwatch/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/cloudwatch/pricing/
+      \endverb
+    \endentry
+    \entry{aws_ec2_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{5}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/ec2/pricing/}
+      \field{title}{Amazon EC2 Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/ec2/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/ec2/pricing/
+      \endverb
+    \endentry
+    \entry{aws_fargate_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{6}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/fargate/pricing/}
+      \field{title}{Amazon ECS with AWS Fargate Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/fargate/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/fargate/pricing/
+      \endverb
+    \endentry
+    \entry{aws_rds_postgresql_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{7}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/rds/postgresql/pricing/}
+      \field{title}{Amazon RDS for PostgreSQL Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/rds/postgresql/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/rds/postgresql/pricing/
+      \endverb
+    \endentry
+    \entry{aws_s3_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{8}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/s3/pricing/}
+      \field{title}{Amazon S3 Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/s3/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/s3/pricing/
+      \endverb
+    \endentry
+    \entry{aws_ses_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{9}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/ses/pricing/}
+      \field{title}{Amazon SES Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/ses/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/ses/pricing/
+      \endverb
+    \endentry
+    \entry{aws_amplify_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{10}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/amplify/pricing/}
+      \field{title}{AWS Amplify Hosting Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/amplify/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/amplify/pricing/
+      \endverb
+    \endentry
+    \entry{aws_lambda_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{11}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/lambda/pricing/}
+      \field{title}{AWS Lambda Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/lambda/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/lambda/pricing/
+      \endverb
+    \endentry
+    \entry{aws_calculator_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{12}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://calculator.aws/#/}
+      \field{title}{AWS Pricing Calculator}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://calculator.aws/#/
+      \endverb
+      \verb{url}
+      \verb https://calculator.aws/#/
+      \endverb
+    \endentry
+    \entry{aws_secrets_manager_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{13}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/secrets-manager/pricing/}
+      \field{title}{AWS Secrets Manager Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/secrets-manager/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/secrets-manager/pricing/
+      \endverb
+    \endentry
+    \entry{aws_parameter_store_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{14}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/systems-manager/pricing/}
+      \field{title}{AWS Systems Manager Parameter Store Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/systems-manager/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/systems-manager/pricing/
+      \endverb
+    \endentry
+    \entry{aws_alb_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=4d7e5f784bb5801c23c91ba37ed2649d}{%
+           family={Services},
+           familyi={S\bibinitperiod},
+           given={Amazon\bibnamedelima Web},
+           giveni={A\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{fullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{bibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorbibnamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authornamehash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhash}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \strng{authorfullhashraw}{4d7e5f784bb5801c23c91ba37ed2649d}
+      \field{extraname}{15}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://aws.amazon.com/elasticloadbalancing/pricing/}
+      \field{title}{Elastic Load Balancing Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://aws.amazon.com/elasticloadbalancing/pricing/
+      \endverb
+      \verb{url}
+      \verb https://aws.amazon.com/elasticloadbalancing/pricing/
+      \endverb
+    \endentry
+    \entry{supabase_pricing_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=af07a053f31f1c94fcf389327c68f6dd}{%
+           family={Supabase},
+           familyi={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{af07a053f31f1c94fcf389327c68f6dd}
+      \strng{fullhash}{af07a053f31f1c94fcf389327c68f6dd}
+      \strng{fullhashraw}{af07a053f31f1c94fcf389327c68f6dd}
+      \strng{bibnamehash}{af07a053f31f1c94fcf389327c68f6dd}
+      \strng{authorbibnamehash}{af07a053f31f1c94fcf389327c68f6dd}
+      \strng{authornamehash}{af07a053f31f1c94fcf389327c68f6dd}
+      \strng{authorfullhash}{af07a053f31f1c94fcf389327c68f6dd}
+      \strng{authorfullhashraw}{af07a053f31f1c94fcf389327c68f6dd}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[En línea]. Disponible: https://supabase.com/pricing}
+      \field{title}{Pricing}
+      \field{year}{2026}
+      \true{nocite}
+      \verb{urlraw}
+      \verb https://supabase.com/pricing
+      \endverb
+      \verb{url}
+      \verb https://supabase.com/pricing
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+
