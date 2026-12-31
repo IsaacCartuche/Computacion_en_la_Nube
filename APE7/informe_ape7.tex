@@ -1,0 +1,274 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\usepackage{float}
+\usepackage{enumitem}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small FEIRNNR - Carrera de Computaci\'on}
+\fancyhead[R]{\small Gu\'ia APE N.\(^\circ\) 7}
+\fancyfoot[C]{\small P\'agina \thepage}
+
+\title{\textbf{Gu\'ia de Actividades Pr\'actico-Experimentales Nro. 007}}
+\author{Unidad 02: Manejo de recursos en la Nube}
+\date{}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\large FEIRNNR - Carrera de Computaci\'on\par}
+\vspace{1.5cm}
+{\huge\bfseries Gu\'ia de Actividades Pr\'actico-Experimentales Nro. 007\par}
+\vspace{1cm}
+{\Large Manejo de recursos en la Nube\par}
+\vspace{0.5cm}
+{\large Aprovisionamiento y comparaci\'on de Amazon S3, EBS y EFS\par}
+\vspace{2cm}
+{\large Asignatura: Computaci\'on en la Nube\par}
+{\large Ciclo: 6to A\par}
+{\large Unidad: 02 Manejo de recursos en la Nube\par}
+{\large Resultado de aprendizaje: R3\par}
+\vfill
+{\large Docente: Cristian Ramiro Narv\'aez Guill\'en\par}
+{\large Estudiante: Isaac Cartuche\par}
+{\large Fecha: diciembre de 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Datos Generales}
+
+\begin{tabularx}{\textwidth}{|X|X|}
+\hline
+\textbf{Asignatura} & Computaci\'on en la Nube \\
+\hline
+\textbf{Ciclo} & 6to A \\
+\hline
+\textbf{Unidad} & 02 Manejo de recursos en la Nube \\
+\hline
+\textbf{Resultado de aprendizaje} & R3. Explica las ventajas y desventajas del uso de infraestructura virtualizada, bajo los principios de solidaridad, transparencia, responsabilidad y honestidad. \\
+\hline
+\textbf{Pr\'actica Nro.} & 07 \\
+\hline
+\textbf{T?tulo de la Pr\'actica} & Aprovisionamiento y comparaci\'on de los tres modelos de almacenamiento de AWS --- objetos (Amazon S3), bloques (Amazon EBS) y archivos (Amazon EFS) --- analizando su ciclo de vida, durabilidad y costo. \\
+\hline
+\textbf{Nombre del Docente} & Cristian Ramiro Narv\'aez Guill\'en \\
+\hline
+\textbf{Fecha} & diciembre de 2026 \\
+\hline
+\textbf{Lugar} & EVA Aula / Sandbox AWS personal \\
+\hline
+\textbf{Tiempo planificado en el S\'ilabo} & Conforme al plazo ampliado por receso acad\'emic, secci\'on 3.3 del s\'ilabo \\
+\hline
+\end{tabularx}
+
+\section{Objetivos de la Pr\'actica}
+
+\subsection{Objetivo General}
+Aprovisionar y comparar los tres modelos de almacenamiento de AWS --- objetos (Amazon S3), bloques (Amazon EBS) y archivos (Amazon EFS) --- analizando su ciclo de vida, durabilidad y costo, evidenciando cada paso con capturas de consola y comandos ejecutados en un entorno sandbox desde cero, sin depender de recursos del APE 6.
+
+\subsection{Objetivos Espec\'ificos}
+\begin{itemize}
+\item Crear un bucket de Amazon S3, cargar objetos y configurar el versionado y una regla de ciclo de vida.
+\item Crear un volumen de Amazon EBS, adjuntarlo a una instancia EC2 lanzada en el sandbox, formatearlo y montarlo de forma persistente.
+\item Generar una instant\'anea (snapshot) del volumen EBS y restaurarla en un volumen nuevo.
+\item Documentar en qu\'e caso de uso conviene cada servicio (S3, EBS, EFS), con una matriz comparativa de durabilidad, latencia, concurrencia y costo.
+\end{itemize}
+
+\section{Materiales y Reactivos}
+
+\subsection{Software y Plataformas Cloud}
+\begin{itemize}
+\item Consola de administraci\u00f3n de AWS (aws.amazon.com/console).
+\item AWS CLI configurado con credenciales v\u00e1lidas del sandbox.
+\item Navegador web moderno (Mozilla Firefox, Google Chrome o Microsoft Edge).
+\item Editor de texto para editar /etc/fstab y el informe t\u00e9cnico.
+\item Cliente SSH para conectarse a la instancia EC2.
+\item LaTeX o procesador de texto para exportar el informe a PDF.
+\end{itemize}
+
+\subsection{Documentaci\u00f3n y Recursos Acad\u00e9micos}
+\begin{itemize}
+\item Documentaci\u00f3n t\u00e9cnica oficial de Amazon S3, Amazon EBS y Amazon EFS.
+\item Calculadora de precios de AWS.
+\item Gu\u00eda de Actividades Pr\u00e1ctico-Experimentales Nro. 006 (APE 6) como referencia del curso.
+\end{itemize}
+
+\subsection{Equipos y herramientas}
+Estaci\u00f3n de trabajo o computador port\u00e1til con arquitectura x86\_64 o arm64. Memoria RAM m\u00ednima: 4.0 GB (8.0 GB recomendada). Almacenamiento libre en disco: m\u00ednimo 2.0 GB.
+
+\subsection{Conectividad}
+Conexi\u00f3n a Internet cableada o inal\u00e1mbrica de alta velocidad (m\u00ednimo 10 Mbps de bajada y 2 Mbps de subida).
+
+\section{Procedimiento / Metodología}
+
+El enfoque pedag\u00f3gico es Aprendizaje Basado en Problemas (ABP). El estudiante asume el rol de ingeniero de infraestructura cloud que debe aprovisionar y comparar tres modelos de almacenamiento en AWS desde cero en un sandbox propio, ya que el laboratorio del APE 6 es inmutable y se elimina al finalizar.
+
+\subsection{Tarea 1: Amazon S3 --- almacenamiento de objetos}
+
+\begin{enumerate}[label=\textbf{Paso \arabic*.}]
+\item Ingresar a la consola de administraci\u00f3n de AWS y verificar que la regi\u00f3n seleccionada sea us-east-1 (Norte de Virginia) o la regi\u00f3n de trabajo del sandbox.
+\item Buscar el servicio S3 y seleccionar Crear bucket. Asignar un nombre \u00fanico al bucket, dejar la regi\u00f3n seleccionada y conservar las opciones predeterminadas de bloqueo de acceso p\u00fablico.
+\item Una vez creado el bucket, entrar a \u00e9l y usar la opci\u00f3n Cargar para subir al menos dos archivos de prueba, por ejemplo dos documentos de texto con contenido distinto.
+\item Ir a la pesta\u00f1a Propiedades del bucket, buscar la secci\u00f3n Versionado y editarla para cambiar el estado a Habilitado.
+\item Con el versionado activo, volver a cargar uno de los archivos anteriores usando el mismo nombre pero con contenido modificado, de modo que el bucket guarde dos versiones del mismo objeto.
+\item Ir a la pesta\u00f1a Administraci\u00f3n, seleccionar Crear regla de ciclo de vida, elegir que se aplique a todos los objetos del bucket, configurar una transici\u00f3n a la clase de almacenamiento Glacier despu\u00e9s de treinta d\u00edas y una expiraci\u00f3n del objeto despu\u00e9s de trescientos sesenta y cinco d\u00edas, y dejar la regla en estado Habilitado.
+\end{enumerate}
+
+\subsection{Tarea 2: Amazon EBS --- almacenamiento de bloques}
+
+\subsubsection{Lanzar instancia EC2 desde cero}
+\begin{enumerate}[label=\textbf{Paso \arabic*.}]
+\item Ve al servicio EC2 en la consola y selecciona Lanzar instancia.
+\item Asigna un nombre a la instancia, elige una Amazon Machine Image de Amazon Linux 2023, selecciona un tipo de instancia como t2.micro, elige o crea un par de claves para acceso SSH, configura la red usando una VPC y una subred p\u00fablica con IP p\u00fablica autom\u00e1tica, crea o selecciona un grupo de seguridad que permita SSH desde tu direcci\u00f3n IP y deja el almacenamiento predeterminado con un volumen ra\u00edz de ocho gibibytes.
+\item Revisa el resumen y lanza la instancia. Espera hasta que el estado de la instancia pase a En ejecuci\u00f3n y las dos comprobaciones de estado aparezcan como superadas.
+\end{enumerate}
+
+\subsubsection{Crear y adjuntar volumen EBS}
+\begin{enumerate}[label=\textbf{Paso \arabic*.}]
+\item En el panel de navegaci\u00f3n izquierdo de EC2 selecciona Vol\u00fumenes y luego Crear volumen. Elige el tipo gp3, asigna un tama\u00f1o de diez gibibytes, indica la misma zona de disponibilidad donde est\u00e1 corriendo la instancia y agrega etiquetas que identifiquen el volumen como parte del APE 7.
+\item Espera en la consola hasta que el volumen cambie de Creando a Disponible.
+\item Selecciona ese volumen, usa el men\u00fa Acciones y elige Adjuntar volumen. En el formulario selecciona la instancia EC2 lanzada como destino, deja o ajusta el nombre del dispositivo a algo como sdf y confirma el adjunte.
+\item Verifica en la consola que el volumen pase al estado En uso y que aparezca asociado a la instancia.
+\end{enumerate}
+
+\subsubsection{Formatear y montar de forma persistente dentro de la instancia}
+\begin{enumerate}[label=\textbf{Paso \arabic*.}]
+\item Conectarse a la instancia EC2 por SSH usando el par de claves y la direcci\u00f3n IP p\u00fablica de la instancia. El usuario por defecto en Amazon Linux 2023 es ec2-user.
+\item Dentro del sistema operativo ejecutar el comando para listar dispositivos de bloque e identificar el volumen nuevo, que en Amazon Linux generalmente aparece como xvdf aunque en la consola se indic\u00f3 como sdf.
+\item Formatear ese dispositivo con un sistema de archivos ext4.
+\item Crear un punto de montaje, por ejemplo en la ruta /mnt/ape7-ebs.
+\item Montar el volumen en ese directorio.
+\item Para que el montaje sea persistente tras reinicios, editar el archivo /etc/fstab y agregar una l\u00ednea que referencie el dispositivo, el punto de montaje, el tipo ext4, las opciones defaults,nofail, y los campos de volcado y revisi\u00f3n en cero y dos.
+\item Verificar el montaje con el comando para mostrar espacio en disco en el punto de montaje y con el comando de montaje filtrado por el dispositivo.
+\end{enumerate}
+
+\subsection{Tarea 3: Snapshot y restauraci\u00f3n de volumen EBS}
+\begin{enumerate}[label=\textbf{Paso \arabic*.}]
+\item En la consola de EC2 ve a la lista de vol\u00fumenes, selecciona el volumen de diez gibibytes creado para el APE 7, usa el men\u00fa Acciones y elige Crear snapshot. Escribe una descripci\u00f3n que identifique el snapshot como del APE 7 y agrega etiquetas si lo deseas.
+\item Ve a la secci\u00f3n Snapshots de la consola y refresca la p\u00e1gina hasta que el estado del snapshot pase de Pendiente a Completado.
+\item Con el snapshot listo, seleccionalo, usa Acciones y elige Crear volumen a partir del snapshot. Mant\u00e9n el mismo tama\u00f1o de diez gibibytes y la misma zona de disponibilidad.
+\item El nuevo volumen aparecer\u00e1 como Disponible y contendr\u00e1 una copia de los datos del volumen original. Si se desea evidenciar la restauraci\u00f3n completa, adjuntar este nuevo volumen a la misma instancia o a otra instancia en un dispositivo diferente, montarlo dentro del sistema operativo y verificar que los archivos est\u00e1n presentes.
+\end{enumerate}
+
+\subsection{Tarea 4: Amazon EFS --- almacenamiento de archivos}
+\begin{enumerate}[label=\textbf{Paso \arabic*.}]
+\item Buscar el servicio EFS en la consola de AWS y seleccionar Crear sistema de archivos.
+\item Asignar un nombre al sistema de archivos, dejar el modo de rendimiento en el est\u00e1ndar o el\u00e1stico seg\u00fan se prefiera, y configurar los grupos de seguridad para permitir tr\u00e1fico entrante por el puerto dos mil cuatrocientos nueve, que es el usado por NFS, desde la instancia EC2 o desde la VPC.
+\item Crear al menos un punto de montaje en una zona de disponibilidad, seleccionando la subred y el grupo de seguridad correspondientes.
+\item Una vez creado el sistema de archivos y sus puntos de montaje, conectarse a la instancia EC2 por SSH, instalar el paquete de utilidades de EFS si no est\u00e1 presente, crear un directorio de montaje por ejemplo /mnt/ape7-efs, y montar el sistema de archivos utilizando el comando de montaje EFS con TLS y el identificador del sistema de archivos seguido de dos puntos y la ruta ra\u00edz.
+\item Verificar el montaje con el comando para mostrar espacio en disco en el punto de montaje.
+\end{enumerate}
+
+\subsection{Tarea 5: Documentaci\u00f3n del informe t\u00e9cnico}
+\begin{enumerate}[label=\textbf{Paso \arabic*.}]
+\item Abrir el documento con el formato institucional de laboratorio de la c\u00e1tedra e insertar en las secciones correspondientes todas las capturas de consola y de terminal recolectadas durante cada actividad.
+\item Incluir una matriz comparativa con filas para S3, EBS y EFS y columnas para modelo de almacenamiento, durabilidad, latencia, concurrencia, caso de uso t\u00edpico y costo.
+\item Redactar el an\u00e1lisis de costo y ciclo de vida en p\u00e1rrafos continuos.
+\item Escribir las conclusiones en p\u00e1rrafos separados, sin listas, vinculando con los principios de solidaridad, transparencia, responsabilidad y honestidad.
+\item Agregar referencias bibliogr\u00e1ficas con la documentaci\u00f3n oficial de Amazon S3, EBS y EFS, la calculadora de precios de AWS y la gu\u00eda del APE 6 como contexto del curso.
+\item Exportar el documento a PDF respetando el formato institucional de laboratorio y revisar que todas las capturas, comandos, la matriz comparativa, el an\u00e1lisis de costo y las conclusiones est\u00e9n presentes antes de la entrega.
+\end{enumerate}
+
+\section{Resultados esperados / Evidencias}
+
+El estudiante debe elaborar y entregar un Informe T\u00e9cnico de Laboratorio en formato PDF que contenga:
+
+\begin{itemize}
+\item % IMAGEN: bucket S3 creado y objetos cargados
+\item % IMAGEN: versionado habilitado en el bucket S3
+\item % IMAGEN: regla de ciclo de vida activa en S3
+\item % IMAGEN: instancia EC2 en ejecuci\u00f3n
+\item % IMAGEN: volumen EBS creado y disponible en consola
+\item % IMAGEN: volumen EBS adjunto a la instancia EC2 del sandbox
+\item % IMAGEN: terminal mostrando lsblk, formateo, montaje, /etc/fstab y df -h
+\item % IMAGEN: snapshot con estado Completado
+\item % IMAGEN: volumen restaurado creado desde el snapshot
+\item % IMAGEN: sistema de archivos EFS creado y puntos de montaje
+\item % IMAGEN: terminal mostrando montaje de EFS verificado con df -h
+\end{itemize}
+
+\section{Matriz comparativa}
+
+\begin{tabularx}{\textwidth}{|X|X|X|X|}
+\hline
+\textbf{Criterio} & \textbf{Amazon S3 (Objetos)} & \textbf{Amazon EBS (Bloques)} & \textbf{Amazon EFS (Archivos)} \\
+\hline
+Modelo de almacenamiento & Objetos en buckets & Volumenes de bloques adjuntos a EC2 & Sistema de archivos NFSv4.1 compartido \\
+\hline
+Durabilidad & 99.999999999 \% (11 nueves) & Replicado dentro de la AZ; snapshots en S3 & Replicado entre AZs \\
+\hline
+Disponibilidad & Alta, acceso global v\u00eda HTTP/HTTPS & Liga a una sola AZ & Multi-AZ, concurrente \\
+\hline
+Latencia & Mayor (red, HTTP) & Muy baja, un d\u00edgito en ms & Baja-media, depende de red y modo de rendimiento \\
+\hline
+Concurrencia & Miles de clientes concurrentes & Una instancia (salvo EBS Multi-Attach) & Muchas instancias EC2 simult\u00e1neas \\
+\hline
+Caso de uso t\u00edpico & Backups, est\u00e1ticos, big data, lakes & Volumenes de arranque, bases de datos, aplicaciones & Directorios compartidos, CMS, contenedores, devops \\
+\hline
+Costo & Pago por GB almacenado + solicitudes; clases de almacenamiento & Pago por GB aprovisionado + IOPS (gp3) & Pago por GB usado est\u00e1ndar o por rendimiento \\
+\hline
+\end{tabularx}
+
+\section{An\u00e1lisis de costo y ciclo de vida}
+
+Amazon S3 cobra por almacenamiento y solicitudes, con clases de almacenamiento que van desde Standard hasta Glacier y Deep Archive. S3 Standard es el m\u00e1s caro por GB pero sin cargo por recuperaci\u00f3n; S3 Standard-IA reduce el costo de almacenamiento pero cobra por recuperaci\u00f3n; S3 Glacier y Deep Archive son los m\u00e1s econ\u00f3micos para archivo a largo plazo con tiempos de recuperaci\u00f3n de minutos a horas. La regla de ciclo de vida configurada transiciona objetos a Glacier a los treinta d\u00edas y los expira a los trescientos sesenta y cinco d\u00edas, optimizando costos autom\u00e1ticamente. El versionado incrementa el almacenamiento al conservar cada versi\u00f3n, por lo que debe combinarse con reglas de expiraci\u00f3n de versiones no actuales.
+
+Amazon EBS se paga por GB aprovisionado mensualmente independientemente del uso real, m\u00e1s IOPS y throughput en gp3 si se exceden los valores base. Un volumen de diez GiB gp3 tiene un costo mensual bajo y predecible. Los snapshots se almacenan en S3 de forma incremental, solo bloques cambiados, lo que reduce el costo de respaldos. Al eliminar una instancia con DeleteOnTermination igual a true, el volumen ra\u00edz se borra; con false persiste y sigue generando costo hasta su eliminaci\u00f3n expl\u00edcita.
+
+Amazon EFS se cobra por GB usado en el modo est\u00e1ndar, sin aprovisionamiento anticipado, o por rendimiento provisionado en modos de mayor rendimiento. Es el m\u00e1s caro por GB de los tres, pero justificado cuando m\u00e9ltiples instancias necesitan acceso compartido simult\u00e1neo al mismo sistema de archivos. El ciclo de vida es autom\u00e1tico y el\u00e1stico: crece y se encoge seg\u00fan el uso.
+
+Para volumenes peque\u00f1os y dedicados, EBS es el m\u00e1s barato. Para almacenamiento masivo poco accedido, S3 Glacier es el m\u00e1s econ\u00f3mico. EFS tiene el mayor costo unitario pero elimina la complejidad de replicar archivos entre instancias.
+
+\section{Preguntas de Control}
+
+\begin{enumerate}
+\item \u00bfCu\u00e1l es la diferencia arquitect\u00f3nica entre almacenamiento de objetos, bloques y archivos en AWS, y en qu\u00e9 escenario se elige cada uno?
+\item \u00bfQu\u00e9 ocurre con los datos de un volumen EBS al detener, reiniciar o terminar la instancia EC2, y c\u00f3mo se ve afectado por la opci\u00f3n DeleteOnTermination?
+\item \u00bfQu\u00e9 ventaja brinda el versionado en Amazon S3 y c\u00f3mo impacta el ciclo de vida de los objetos el uso de reglas de transici\u00f3n y expiraci\u00f3n?
+\item \u00bfEn qu\u00e9 medida Amazon EFS permite acceso concurrente desde m\u00e9ltiples instancias EC2 y por qu\u00e9 su costo unitario es superior al de S3 y EBS?
+\item \u00bfC\u00f3mo se relacionan los servicios de almacenamiento analizados con los principios de solidaridad, transparencia, responsabilidad y honestidad en infraestructura virtualizada?
+\end{enumerate}
+
+\section{Conclusiones}
+
+S3 es el servicio adecuado para objetos inmutables, backups y distribuci\u00f3n de contenido est\u00e1tico, gracias a su durabilidad de once nueves y sus reglas de ciclo de vida que automatizan el movimiento entre clases de almacenamiento y la expiraci\u00f3n. EBS es la opci\u00f3n para almacenamiento de bloques de baja latencia ligado a una instancia EC2, ideal para volumenes de arranque y bases de datos que requieren rendimiento consistente; sus snapshots permiten restaurar volumenes nuevos como evidenciado en la actividad tres. EFS conviene cuando varias instancias EC2 deben compartir el mismo sistema de archivos de forma concurrente, aunque su costo unitario es superior al de S3 y EBS.
+
+Desde la perspectiva de infraestructura virtualizada, estos servicios ilustran el desacople entre c\u00f3mputo y almacenamiento: el ciclo de vida del dato es independiente del de la instancia. Esto respalda el principio de responsabilidad al permitir apagar o terminar instancias sin perder datos persistentes en EBS o EFS, y el principio de transparencia al exponer costos claros por GB, solicitud u IOPS. La solidaridad se materializa en el uso compartido eficiente de la infraestructura subyacente de AWS sin comprometer el aislamiento de los datos de cada usuario. La honestidad operativa se refuerza con etiquetas de recurso, reglas de ciclo de vida y protecci\u00f3n de terminaci\u00f3n heredadas del APE 6, evitando desperdicio financiero y energ\u00e9tico en la nube.
+
+\section{Referencias}
+
+\begin{enumerate}[label={[}\arabic*{]}]
+\item Amazon Web Services, ``Amazon S3 User Guide'', Documentaci\u00f3n T\u00e9cnica Oficial de AWS, Seattle, WA, EE. UU., 2025.
+\item Amazon Web Services, ``Amazon EBS User Guide'', Documentaci\u00f3n T\u00e9cnica Oficial de AWS, Seattle, WA, EE. UU., 2025.
+\item Amazon Web Services, ``Amazon EFS User Guide'', Documentaci\u00f3n T\u00e9cnica Oficial de AWS, Seattle, WA, EE. UU., 2025.
+\item Amazon Web Services, ``AWS Pricing Calculator'', https://calculator.aws/, consultado diciembre 2026.
+\item Gu\u00eda de Actividades Pr\u00e1ctico-Experimentales Nro. 006 (APE 6), FEIRNNR-Carrera de Computaci\u00f3n, docente Cristian R. Narv\'aez Guill\'en, 05 de noviembre de 2026.
+\end{enumerate}
+
+\section{Elaboraci\u00f3n y Aprobaci\u00f3n}
+
+Elaborado por: Isaac Cartuche, Estudiante de la Carrera de Computaci\u00f3n.
+
+Aprobado por: Cristian R. Narv\'aez Guill\'en, Docente responsable de la pr\u00e1ctica.
+
+\end{document}

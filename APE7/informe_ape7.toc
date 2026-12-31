@@ -1,0 +1,26 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Datos Generales}{2}{section.1}%
+\contentsline {section}{\numberline {2}Objetivos de la Pr\'actica}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Objetivo General}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Objetivos Espec\'ificos}{2}{subsection.2.2}%
+\contentsline {section}{\numberline {3}Materiales y Reactivos}{3}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Software y Plataformas Cloud}{3}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Documentaci\u 00f3n y Recursos Acad\u 00e9micos}{3}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Equipos y herramientas}{3}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Conectividad}{3}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Procedimiento / Metodología}{3}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Tarea 1: Amazon S3 --- almacenamiento de objetos}{4}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Tarea 2: Amazon EBS --- almacenamiento de bloques}{4}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Lanzar instancia EC2 desde cero}{4}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Crear y adjuntar volumen EBS}{4}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}Formatear y montar de forma persistente dentro de la instancia}{5}{subsubsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.3}Tarea 3: Snapshot y restauraci\u 00f3n de volumen EBS}{5}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Tarea 4: Amazon EFS --- almacenamiento de archivos}{6}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Tarea 5: Documentaci\u 00f3n del informe t\u 00e9cnico}{6}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Resultados esperados / Evidencias}{6}{section.5}%
+\contentsline {section}{\numberline {6}Matriz comparativa}{7}{section.6}%
+\contentsline {section}{\numberline {7}An\u 00e1lisis de costo y ciclo de vida}{8}{section.7}%
+\contentsline {section}{\numberline {8}Preguntas de Control}{8}{section.8}%
+\contentsline {section}{\numberline {9}Conclusiones}{9}{section.9}%
+\contentsline {section}{\numberline {10}Referencias}{9}{section.10}%
+\contentsline {section}{\numberline {11}Elaboraci\u 00f3n y Aprobaci\u 00f3n}{9}{section.11}%
